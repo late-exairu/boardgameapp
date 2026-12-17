@@ -15,10 +15,10 @@ public class UserRegistrationRequestDto {
     private String email;
     @NotBlank
     private String nickname;
-    @Size(min = 6, max = 30)
     @NotNull
+    @Size(min = 6, max = 30)
     private String password;
-    @Size(min = 6, max = 30)
     @NotNull
+    @Size(min = 6, max = 30)
     private String confirmPassword;
 }
