@@ -1,0 +1,20 @@
+name: boardgameapp
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: boardgameapp
+      MYSQL_USER: boardgame
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    env_file: ./.env
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u boardgame boardgameapp -e "SELECT 1"']
+      interval: 5s
+      timeout: 5s
+      retries: 24
+volumes:
+  mysql_data:
