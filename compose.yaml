@@ -6,7 +6,7 @@ services:
       MYSQL_DATABASE: boardgameapp
       MYSQL_USER: boardgame
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
-    env_file: ./.env
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
