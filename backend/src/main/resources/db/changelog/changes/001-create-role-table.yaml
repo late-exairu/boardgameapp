@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-role-table
+      author: boardgameapp
+      changes:
+        - createTable:
+            tableName: role
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+              - column:
+                  name: role_name
+                  type: ENUM('ADMIN','USER')
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_role_role_name
