@@ -1,0 +1,160 @@
+package boardgameapp;
+
+import boardgameapp.dto.user.UserLoginRequestDto;
+import boardgameapp.dto.user.UserRegistrationRequestDto;
+import boardgameapp.exception.RegistrationException;
+import boardgameapp.model.Role;
+import boardgameapp.model.RoleName;
+import boardgameapp.model.User;
+import boardgameapp.repository.RoleRepository;
+import boardgameapp.repository.UserRepository;
+import boardgameapp.service.AuthService;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.ObjectMapper;
+
+import java.security.Principal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+@Import(AuthIntegrationTest.ProtectedEndpoint.class)
+class AuthIntegrationTest {
+    private static final String EMAIL = "player@example.com";
+    private static final String PASSWORD = "test-password";
+    private static final String PROFILE = "/test-only/profile";
+
+    @Autowired private MockMvc mvc;
+    @Autowired private ObjectMapper json;
+    @Autowired private AuthService auth;
+    @Autowired private UserRepository users;
+    @Autowired private RoleRepository roles;
+    @Autowired private PasswordEncoder encoder;
+
+    @RestController
+    static class ProtectedEndpoint {
+        @GetMapping(PROFILE)
+        String profile(Principal principal) {
+            return principal.getName();
+        }
+    }
+
+    @Test
+    void migrationsSeedBothRoles() {
+        assertThat(roles.findAll()).extracting(Role::getRoleName)
+                .contains(RoleName.ADMIN, RoleName.USER);
+    }
+
+    @Test
+    void registrationPersistsHashedPasswordAndReturnsPublicFields() throws Exception {
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(registration())))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.nickname").value("player"))
+                .andExpect(jsonPath("$.email").value(EMAIL))
+                .andExpect(jsonPath("$.password").doesNotExist())
+                .andExpect(jsonPath("$.confirmPassword").doesNotExist());
+
+        User saved = users.findUserByEmail(EMAIL).orElseThrow();
+        assertThat(saved.getPassword()).isNotEqualTo(PASSWORD);
+        assertThat(encoder.matches(PASSWORD, saved.getPassword())).isTrue();
+        assertThat(saved.getRoles()).hasSize(1);
+        assertThat(saved.isEnabled()).isTrue();
+    }
+
+    @Test
+    void duplicateEmailIsRejected() {
+        auth.register(registration());
+        UserRegistrationRequestDto duplicate = registration();
+        duplicate.setNickname("another-player");
+        assertThatThrownBy(() -> auth.register(duplicate))
+                .isInstanceOf(RegistrationException.class);
+        assertThat(users.count()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"bad-email,player,test-password", "player@example.com,' ',test-password",
+            "player@example.com,player,short"})
+    void invalidRegistrationDoesNotCreateUser(String email, String nickname, String password)
+            throws Exception {
+        UserRegistrationRequestDto request = registration();
+        request.setEmail(email);
+        request.setNickname(nickname);
+        request.setPassword(password);
+        request.setConfirmPassword(password);
+        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+        assertThat(users.count()).isZero();
+    }
+
+    @Test
+    void loginTokenAuthenticatesOnlyTheRequestThatCarriesIt() throws Exception {
+        auth.register(registration());
+        String response = mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(login(EMAIL, PASSWORD))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andReturn().getResponse().getContentAsString();
+        String token = json.readTree(response).get("token").asString();
+
+        mvc.perform(get(PROFILE).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(content().string(EMAIL));
+        mvc.perform(get(PROFILE))
+                .andExpect(status().isForbidden());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"player@example.com,wrong-password", "unknown@example.com,test-password"})
+    void loginRejectsWrongCredentials(String email, String password) {
+        auth.register(registration());
+        assertThatThrownBy(() -> auth.login(login(email, password)))
+                .isInstanceOf(BadCredentialsException.class);
+    }
+
+    @Test
+    void deletedUserCannotLogIn() {
+        auth.register(registration());
+        users.delete(users.findUserByEmail(EMAIL).orElseThrow());
+        users.flush();
+        assertThat(users.findUserByEmail(EMAIL)).isEmpty();
+        assertThatThrownBy(() -> auth.login(login(EMAIL, PASSWORD)))
+                .isInstanceOf(BadCredentialsException.class);
+    }
+
+    private UserRegistrationRequestDto registration() {
+        UserRegistrationRequestDto request = new UserRegistrationRequestDto();
+        request.setEmail(EMAIL);
+        request.setNickname("player");
+        request.setPassword(PASSWORD);
+        request.setConfirmPassword(PASSWORD);
+        return request;
+    }
+
+    private UserLoginRequestDto login(String email, String password) {
+        UserLoginRequestDto request = new UserLoginRequestDto();
+        request.setEmail(email);
+        request.setPassword(password);
+        return request;
+    }
+}

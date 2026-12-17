@@ -36,7 +36,7 @@ public class AuthServiceImpl implements AuthService {
                     "User with this email already exists"
             );
         }
-        Role role = roleRepository.findByRoleName(RoleName.ADMIN).orElseThrow(
+        Role role = roleRepository.findByRoleName(RoleName.USER).orElseThrow(
                 () -> new EntityNotFoundException(
                         "Can't find role User"
                 )
