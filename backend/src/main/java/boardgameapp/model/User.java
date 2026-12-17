@@ -24,9 +24,12 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, unique = true)
     private String email;
+    @Column(nullable = false)
     private String password;
-    private String username;
+    @Column(nullable = false, unique = true)
+    private String nickname;
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "users_roles",
