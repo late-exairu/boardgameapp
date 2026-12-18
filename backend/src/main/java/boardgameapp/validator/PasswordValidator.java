@@ -2,8 +2,8 @@ package boardgameapp.validator;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-
 import java.lang.reflect.Field;
+import java.util.Objects;
 
 public class PasswordValidator implements ConstraintValidator<PasswordValid, Object> {
     private String password;
@@ -30,7 +30,7 @@ public class PasswordValidator implements ConstraintValidator<PasswordValid, Obj
             Object passwordValue = passwordField.get(o);
             Object confirmValue = confirmPasswordField.get(o);
 
-            boolean isValid = passwordValue.equals(confirmValue);
+            boolean isValid = Objects.equals(passwordValue, confirmValue);
 
             if (!isValid) {
                 context.disableDefaultConstraintViolation();

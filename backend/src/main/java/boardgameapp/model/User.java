@@ -9,6 +9,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +31,17 @@ public class User implements UserDetails {
     private String password;
     @Column(nullable = false, unique = true)
     private String nickname;
+    @Column(length = 50)
+    private String firstName;
+    @Column(length = 50)
+    private String lastName;
+    @Column(length = 500)
+    private String avatarUrl;
+    @Column(length = 1000)
+    private String description;
+    @Column(length = 100)
+    private String city;
+    private LocalDateTime createdAt;
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "users_roles",
