@@ -1,13 +1,112 @@
 package boardgameapp.service.impl;
 
-import boardgameapp.dto.user.UserResponseDto;
+import boardgameapp.dto.user.*;
+import boardgameapp.exception.EntityNotFoundException;
+import boardgameapp.exception.NicknameAlreadyExistsException;
+import boardgameapp.exception.PasswordChangeException;
+import boardgameapp.mapper.UserMapper;
+import boardgameapp.model.User;
+import boardgameapp.repository.UserRepository;
 import boardgameapp.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
     @Override
-    public UserResponseDto getMyProfile() {
+    public UserProfileResponseDto getMyProfile() {
+        return userMapper.toProfileDto(getCurrentUser());
+    }
+
+    @Override
+    public UserPublicProfileResponseDto getProfile(String nickname) {
+        return userMapper.toPublicProfileDto(
+                userRepository.findUserByNickname(nickname).orElseThrow(
+                        () -> new EntityNotFoundException(
+                                "Can't find user by nickname: " + nickname
+                        )
+                )
+        );
+    }
+
+    @Override
+    @Transactional
+    public UserProfileResponseDto updateMyProfile(
+            UserUpdateRequestDto requestDto
+    ) {
+        User user = getCurrentUserForUpdate();
+        if (requestDto.getNickname() != null
+                && userRepository.existsByNicknameAndIdNot(
+                requestDto.getNickname(),
+                user.getId()
+        )) {
+            throw new NicknameAlreadyExistsException(
+                    "This nickname is already taken"
+            );
+        }
+        userMapper.updateUserFromDto(requestDto, user);
+        return userMapper.toProfileDto(user);
+    }
+
+    @Override
+    @Transactional
+    public void updatePassword(ChangePasswordRequestDto requestDto) {
+        User user = getCurrentUserForUpdate();
+        if (!passwordEncoder.matches(
+                requestDto.getCurrentPassword(),
+                user.getPassword()
+        )) {
+            throw new PasswordChangeException(
+                    "Current password is incorrect"
+            );
+        }
+
+        if (passwordEncoder.matches(
+                requestDto.getNewPassword(),
+                user.getPassword()
+        )) {
+            throw new PasswordChangeException(
+                    "New password must be different from the current password"
+            );
+        }
+
+        user.setPassword(
+                passwordEncoder.encode(requestDto.getNewPassword())
+        );
+    }
+
+    @Override
+    public UserAvatarResponseDto updateAvatar(MultipartFile file) {
         return null;
+    }
+
+    @Override
+    public void deleteAvatar() {
+
+    }
+
+    @Override
+    public User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return (User) authentication.getPrincipal();
+    }
+
+    private User getCurrentUserForUpdate() {
+        Long id = getCurrentUser().getId();
+
+        return userRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Can't find current user"
+                ));
     }
 }

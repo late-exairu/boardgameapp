@@ -1,11 +1,25 @@
 package boardgameapp.controller;
 
-import boardgameapp.dto.user.*;
+import boardgameapp.dto.user.ChangePasswordRequestDto;
+import boardgameapp.dto.user.UserAvatarResponseDto;
+import boardgameapp.dto.user.UserProfileResponseDto;
+import boardgameapp.dto.user.UserPublicProfileResponseDto;
+import boardgameapp.dto.user.UserUpdateRequestDto;
 import boardgameapp.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
@@ -15,40 +29,47 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/{nickname}")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public UserPublicProfileResponseDto getProfileByNickname(
             @PathVariable String nickname
     ) {
-        return null;
+        return userService.getProfile(nickname);
     }
 
     @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public UserProfileResponseDto getMyProfile() {
-        return null;
+        return userService.getMyProfile();
     }
 
     @PatchMapping("/me")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public UserProfileResponseDto updateMyProfile(
             @RequestBody @Valid UserUpdateRequestDto requestDto
     ) {
-        return null;
+        return userService.updateMyProfile(requestDto);
     }
 
     @PatchMapping("/me/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public void updatePassword(
             @RequestBody @Valid ChangePasswordRequestDto requestDto
     ) {
+        userService.updatePassword(requestDto);
     }
 
     @PostMapping("/me/avatar")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public UserAvatarResponseDto updateAvatar(@RequestParam("file") MultipartFile file) {
-        return null;
+        return userService.updateAvatar(file);
     }
 
     @DeleteMapping("/me/avatar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public void deleteAvatar() {
-        return;
+        userService.deleteAvatar();
     }
 
 }
