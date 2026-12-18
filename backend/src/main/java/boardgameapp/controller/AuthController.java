@@ -5,22 +5,29 @@ import boardgameapp.dto.user.UserLoginResponseDto;
 import boardgameapp.dto.user.UserRegistrationRequestDto;
 import boardgameapp.dto.user.UserResponseDto;
 import boardgameapp.service.AuthService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
+@Tag(name = "Auth API", description = "API for managing authentication")
 public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
+    @Operation(summary = "Login", description = "User authentication")
     public UserLoginResponseDto login(@RequestBody @Valid UserLoginRequestDto requestDto) {
         return authService.login(requestDto);
     }
 
     @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Register new user", description = "Register new user")
     public UserResponseDto register(@RequestBody @Valid UserRegistrationRequestDto requestDto) {
         return authService.register(requestDto);
     }
