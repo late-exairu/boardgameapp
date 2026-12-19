@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Service
@@ -36,6 +37,11 @@ public class AuthServiceImpl implements AuthService {
                     "User with this email already exists"
             );
         }
+        if (userRepository.existsUserByNickname(requestDto.getNickname())) {
+            throw new RegistrationException(
+                    "User with this nickname already exists"
+            );
+        }
         Role role = roleRepository.findByRoleName(RoleName.USER).orElseThrow(
                 () -> new EntityNotFoundException(
                         "Can't find role User"
@@ -43,6 +49,7 @@ public class AuthServiceImpl implements AuthService {
         );
         User user = userMapper.toEntity(requestDto, Set.of(role));
         user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setCreatedAt(LocalDateTime.now());
         return userMapper.toDto(userRepository.save(user));
     }
 
