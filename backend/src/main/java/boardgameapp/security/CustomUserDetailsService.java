@@ -1,6 +1,5 @@
 package boardgameapp.security;
 
-import boardgameapp.exception.EntityNotFoundException;
 import boardgameapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;

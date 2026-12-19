@@ -1,6 +1,10 @@
 package boardgameapp.service.impl;
 
-import boardgameapp.dto.user.*;
+import boardgameapp.dto.user.ChangePasswordRequestDto;
+import boardgameapp.dto.user.UserAvatarResponseDto;
+import boardgameapp.dto.user.UserProfileResponseDto;
+import boardgameapp.dto.user.UserPublicProfileResponseDto;
+import boardgameapp.dto.user.UserUpdateRequestDto;
 import boardgameapp.exception.EntityNotFoundException;
 import boardgameapp.exception.NicknameAlreadyExistsException;
 import boardgameapp.exception.PasswordChangeException;
