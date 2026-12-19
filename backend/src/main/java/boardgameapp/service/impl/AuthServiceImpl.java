@@ -14,12 +14,11 @@ import boardgameapp.repository.RoleRepository;
 import boardgameapp.repository.UserRepository;
 import boardgameapp.security.AuthenticationService;
 import boardgameapp.service.AuthService;
+import java.time.LocalDateTime;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor

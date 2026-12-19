@@ -1,12 +1,19 @@
 package boardgameapp.mapper;
 
 import boardgameapp.config.MapperConfig;
-import boardgameapp.dto.user.*;
+import boardgameapp.dto.user.UserProfileResponseDto;
+import boardgameapp.dto.user.UserPublicProfileResponseDto;
+import boardgameapp.dto.user.UserRegistrationRequestDto;
+import boardgameapp.dto.user.UserResponseDto;
+import boardgameapp.dto.user.UserUpdateRequestDto;
 import boardgameapp.model.Role;
 import boardgameapp.model.User;
-import org.mapstruct.*;
-
 import java.util.Set;
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(config = MapperConfig.class)
 public interface UserMapper {
