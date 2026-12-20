@@ -10,6 +10,10 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
+      watch: {
+        usePolling: env.WATCH_USE_POLLING === 'true',
+        interval: 500,
+      },
       // Backend has CORS disabled: in dev the browser calls /api/* and Vite forwards it without the prefix.
       proxy: {
         '/api': {

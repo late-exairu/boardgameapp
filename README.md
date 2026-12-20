@@ -35,7 +35,8 @@ The first run downloads images and dependencies and initializes MySQL.
 
 - Vite proxies `/api/*` to the backend, stripping the `/api` prefix. Health check: <http://localhost:8080/auth/test> returns `Ok`.
 - Liquibase runs migrations on backend start, and Hibernate only validates the schema. Make schema changes through Liquibase changelogs.
-- Source directories are bind-mounted (the frontend hot-reloads). Dependencies and backend build output live in named Docker volumes.
+- Source directories are bind-mounted; the frontend uses polling in Docker so file changes trigger hot reload even when the host filesystem doesn't forward watch events.
+  Dependencies and backend build output live in named Docker volumes.
 
 ## Checks
 
