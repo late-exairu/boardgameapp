@@ -46,6 +46,22 @@ The first run downloads images and dependencies and initializes MySQL.
 - Source directories are bind-mounted; the frontend uses polling in Docker so file changes trigger hot reload even when the host filesystem doesn't forward watch events.
   Dependencies and backend build output live in named Docker volumes.
 
+## Production containers
+
+The production Dockerfiles build a Java runtime image and a static frontend served by unprivileged Nginx. The frontend proxies `/api/*` to the backend within the Compose network, and the database and backend ports are not published to the host.
+
+Set strong, unique `MYSQL_PASSWORD` and `JWT_SECRET` values in `.env`, then build and start the production stack:
+
+```sh
+docker compose -f compose.prod.yaml up -d --build
+```
+
+The frontend is bound to [http://127.0.0.1:8081](127.0.0.1:8081); put a TLS-terminating reverse proxy in front of it for public access. Production data is stored separately from the development database volume. Stop the stack without deleting data with:
+
+```sh
+docker compose -f compose.prod.yaml down
+```
+
 ## Checks
 
 Backend (H2 in-memory DB). Stop the running backend first to avoid clashing build output:

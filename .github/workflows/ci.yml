@@ -22,10 +22,10 @@ jobs:
         working-directory: ./backend
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version-file: ./backend/.java-version
@@ -43,10 +43,10 @@ jobs:
         working-directory: ./frontend
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: ./frontend/.nvmrc
           cache: npm
@@ -72,11 +72,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Validate development services
+      - name: Validate development and production services
         env:
           MYSQL_PASSWORD: ci-only-mysql-password
           JWT_SECRET: ci-only-jwt-secret-for-compose-validation
           JWT_EXPIRATION: "3600000"
-        run: docker compose --profile dev config --quiet
+        run: |
+          docker compose --profile dev config --quiet
+          docker compose -f compose.prod.yaml config --quiet
+
+  container-images:
+    name: Container images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build backend image
+        run: docker build --tag boardgameapp-backend:ci ./backend
+
+      - name: Build frontend image
+        run: docker build --tag boardgameapp-frontend:ci ./frontend
