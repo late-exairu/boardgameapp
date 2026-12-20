@@ -18,6 +18,14 @@ cp .env.example .env
 
 Then set `MYSQL_PASSWORD` to a local value and `JWT_SECRET` to the output of `openssl rand -hex 32`. `.env` is Git-ignored; never commit real credentials.
 
+```sh
+MYSQL_PASSWORD=replace_with_your_password
+
+JWT_SECRET=replace_with_`openssl rand -hex 32`_output
+JWT_EXPIRATION=3600000
+
+```
+
 ## Run
 
 ```sh
