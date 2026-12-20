@@ -121,7 +121,9 @@ class AuthIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(EMAIL));
         mvc.perform(get(PROFILE))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.errors")
+                        .value("Authentication is required"));
     }
 
     @ParameterizedTest
