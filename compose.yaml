@@ -16,5 +16,44 @@ services:
       interval: 5s
       timeout: 5s
       retries: 24
+  backend:
+    image: eclipse-temurin:25-jdk
+    profiles: ["dev"]
+    working_dir: /workspace/backend
+    command: ["./mvnw", "-B", "spring-boot:run"]
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/boardgameapp?sslMode=DISABLED&allowPublicKeyRetrieval=true
+      DB_USER: boardgame
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
+      SPRING_DOCKER_COMPOSE_ENABLED: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./backend:/workspace/backend
+      - backend_target:/workspace/backend/target
+      - maven_cache:/root/.m2
+  frontend:
+    image: node:24-bookworm-slim
+    profiles: ["dev"]
+    working_dir: /workspace/frontend
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
+    environment:
+      VITE_API_URL: /api
+      API_PROXY_TARGET: http://backend:8080
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/workspace/frontend
+      - frontend_node_modules:/workspace/frontend/node_modules
 volumes:
   mysql_data:
+  backend_target:
+  maven_cache:
+  frontend_node_modules:
