@@ -6,6 +6,7 @@ import boardgameapp.dto.user.UserProfileResponseDto;
 import boardgameapp.dto.user.UserPublicProfileResponseDto;
 import boardgameapp.dto.user.UserUpdateRequestDto;
 import boardgameapp.model.User;
+import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService {
@@ -21,6 +22,8 @@ public interface UserService {
     UserAvatarResponseDto updateAvatar(MultipartFile file);
 
     void deleteAvatar();
+
+    Resource getAvatar(String nickname);
 
     User getCurrentUser();
 

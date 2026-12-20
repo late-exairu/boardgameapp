@@ -11,8 +11,11 @@ import boardgameapp.exception.PasswordChangeException;
 import boardgameapp.mapper.UserMapper;
 import boardgameapp.model.User;
 import boardgameapp.repository.UserRepository;
+import boardgameapp.service.FileStorageService;
+import boardgameapp.service.ImageProcessingService;
 import boardgameapp.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,6 +29,8 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final FileStorageService fileStorageService;
+    private final ImageProcessingService imageProcessingService;
 
     @Override
     public UserProfileResponseDto getMyProfile() {
@@ -59,6 +64,9 @@ public class UserServiceImpl implements UserService {
             );
         }
         userMapper.updateUserFromDto(requestDto, user);
+        if (user.getAvatarUrl() != null) {
+            user.setAvatarUrl(buildAvatarUrl(user));
+        }
         return userMapper.toProfileDto(user);
     }
 
@@ -90,13 +98,32 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserAvatarResponseDto updateAvatar(MultipartFile file) {
-        return null;
+        byte[] images = imageProcessingService.processAvatar(file);
+        User currentUser = getCurrentUserForUpdate();
+        fileStorageService.saveAvatar(currentUser.getId(), images);
+        String avatarUrl = buildAvatarUrl(currentUser);
+        currentUser.setAvatarUrl(avatarUrl);
+        return new UserAvatarResponseDto(avatarUrl);
     }
 
     @Override
+    @Transactional
     public void deleteAvatar() {
+        User user = getCurrentUserForUpdate();
+        fileStorageService.deleteAvatar(user.getId());
+        user.setAvatarUrl(null);
+    }
 
+    @Override
+    public Resource getAvatar(String nickname) {
+        User user = userRepository.findUserByNickname(nickname).orElseThrow(
+                () -> new EntityNotFoundException(
+                        "Can't find user by nickname: " + nickname
+                )
+        );
+        return fileStorageService.loadAvatar(user.getId());
     }
 
     @Override
@@ -112,5 +139,9 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Can't find current user"
                 ));
+    }
+
+    private String buildAvatarUrl(User user) {
+        return "/users/" + user.getNickname() + "/avatar";
     }
 }
