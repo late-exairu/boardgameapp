@@ -62,6 +62,12 @@ The frontend is bound to [http://127.0.0.1:8081](127.0.0.1:8081); put a TLS-term
 docker compose -f compose.prod.yaml down
 ```
 
+## Docker Hub images
+
+On pushes to `main`, GitHub Actions publishes the backend and frontend images to Docker Hub as `DOCKERHUB_USERNAME/boardgameapp-backend` and `DOCKERHUB_USERNAME/boardgameapp-frontend`, tagged with both `latest` and the commit SHA. Pull requests build the images but do not publish them.
+
+To enable publishing, add `DOCKERHUB_USERNAME` and a Docker Hub access token as the `DOCKERHUB_TOKEN` secret in the repository's GitHub Actions secrets.
+
 ## Checks
 
 Backend (H2 in-memory DB). Stop the running backend first to avoid clashing build output:
