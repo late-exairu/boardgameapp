@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -84,6 +87,33 @@ public class CustomGlobalExceptionHandler extends ResponseEntityExceptionHandler
         body.put("errors", "Invalid email or password");
 
         return new ResponseEntity<>(body, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        if (ex.getCause() instanceof ConstraintViolationException v) {
+            String constraintName = v.getConstraintName();
+            if (constraintName != null) {
+                String name = constraintName.substring(
+                        constraintName.lastIndexOf('.') + 1
+                );
+
+                switch (name) {
+                    case "uk_users_email" -> {
+                        body.put("errors", "User with this email already exists");
+                        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+                    }
+                    case "uk_users_nickname" -> {
+                        body.put("errors", "User with this nickname already exists");
+                        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+                    }
+                }
+            }
+        }
+        body.put("errors", "Internal server error");
+        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
 }
