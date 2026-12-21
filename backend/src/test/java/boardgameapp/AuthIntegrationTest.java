@@ -71,8 +71,7 @@ class AuthIntegrationTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.nickname").value("player"))
                 .andExpect(jsonPath("$.email").value(EMAIL))
-                .andExpect(jsonPath("$.password").doesNotExist())
-                .andExpect(jsonPath("$.confirmPassword").doesNotExist());
+                .andExpect(jsonPath("$.password").doesNotExist());
 
         User saved = users.findUserByEmail(EMAIL).orElseThrow();
         assertThat(saved.getPassword()).isNotEqualTo(PASSWORD);
@@ -100,7 +99,6 @@ class AuthIntegrationTest {
         request.setEmail(email);
         request.setNickname(nickname);
         request.setPassword(password);
-        request.setConfirmPassword(password);
         mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -149,7 +147,6 @@ class AuthIntegrationTest {
         request.setEmail(EMAIL);
         request.setNickname("player");
         request.setPassword(PASSWORD);
-        request.setConfirmPassword(PASSWORD);
         return request;
     }
 

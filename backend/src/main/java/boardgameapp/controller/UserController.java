@@ -10,7 +10,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -94,6 +96,14 @@ public class UserController {
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public void deleteAvatar() {
         userService.deleteAvatar();
+    }
+
+    @GetMapping(
+            value = "/{nickname}/avatar",
+            produces = MediaType.IMAGE_JPEG_VALUE
+    )
+    public Resource getAvatar(@PathVariable String nickname) {
+        return userService.getAvatar(nickname);
     }
 
 }
