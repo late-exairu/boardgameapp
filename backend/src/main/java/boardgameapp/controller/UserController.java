@@ -102,7 +102,6 @@ public class UserController {
             value = "/{nickname}/avatar",
             produces = MediaType.IMAGE_JPEG_VALUE
     )
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public Resource getAvatar(@PathVariable String nickname) {
         return userService.getAvatar(nickname);
     }

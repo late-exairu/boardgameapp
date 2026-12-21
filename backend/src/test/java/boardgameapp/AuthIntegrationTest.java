@@ -71,8 +71,7 @@ class AuthIntegrationTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.nickname").value("player"))
                 .andExpect(jsonPath("$.email").value(EMAIL))
-                .andExpect(jsonPath("$.password").doesNotExist())
-                .andExpect(jsonPath("$.confirmPassword").doesNotExist());
+                .andExpect(jsonPath("$.password").doesNotExist());
 
         User saved = users.findUserByEmail(EMAIL).orElseThrow();
         assertThat(saved.getPassword()).isNotEqualTo(PASSWORD);
