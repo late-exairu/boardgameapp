@@ -100,7 +100,6 @@ class AuthIntegrationTest {
         request.setEmail(email);
         request.setNickname(nickname);
         request.setPassword(password);
-        request.setConfirmPassword(password);
         mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -149,7 +148,6 @@ class AuthIntegrationTest {
         request.setEmail(EMAIL);
         request.setNickname("player");
         request.setPassword(PASSWORD);
-        request.setConfirmPassword(PASSWORD);
         return request;
     }
 
