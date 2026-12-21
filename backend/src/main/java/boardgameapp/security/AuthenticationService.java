@@ -1,7 +1,7 @@
 package boardgameapp.security;
 
-import boardgameapp.dto.user.UserLoginRequestDto;
-import boardgameapp.dto.user.UserLoginResponseDto;
+import boardgameapp.auth.dto.UserLoginRequestDto;
+import boardgameapp.auth.dto.UserLoginResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;

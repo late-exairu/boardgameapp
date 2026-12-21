@@ -1,6 +1,6 @@
 package boardgameapp.security;
 
-import boardgameapp.repository.UserRepository;
+import boardgameapp.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
