@@ -22,6 +22,9 @@ ENV HOME=/tmp
 
 COPY --from=build --chown=10001:10001 /workspace/target/boardgameapp-*.jar /app/app.jar
 
+RUN mkdir -p /app/uploads \
+    && chown -R 10001:10001 /app/uploads
+
 USER 10001:10001
 
 EXPOSE 8080
