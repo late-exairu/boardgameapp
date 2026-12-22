@@ -113,6 +113,12 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         );
     }
 
+    @Override
+    @Transactional
+    public int deleteExpiredTokens() {
+        return refreshTokenRepository.deleteExpiredTokens(Instant.now());
+    }
+
     private String createAndSaveToken(
             User user,
             UUID familyId,

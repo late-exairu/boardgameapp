@@ -11,4 +11,6 @@ public interface RefreshTokenService {
     void revoke(String token);
 
     void revokeAll(Long userId);
+
+    int deleteExpiredTokens();
 }
