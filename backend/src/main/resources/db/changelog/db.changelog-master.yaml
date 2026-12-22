@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: changes/004-insert-default-roles.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/005-create-refresh-tokens-table.yaml
+      relativeToChangelogFile: true
