@@ -1,14 +1,16 @@
-package boardgameapp;
+package boardgameapp.auth;
 
 import boardgameapp.auth.dto.UserLoginRequestDto;
 import boardgameapp.auth.dto.UserRegistrationRequestDto;
+import boardgameapp.auth.service.AuthService;
 import boardgameapp.common.exception.RegistrationException;
 import boardgameapp.user.model.Role;
 import boardgameapp.user.model.RoleName;
 import boardgameapp.user.model.User;
 import boardgameapp.user.repository.RoleRepository;
 import boardgameapp.user.repository.UserRepository;
-import boardgameapp.auth.service.AuthService;
+import jakarta.servlet.http.Cookie;
+import java.security.Principal;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,12 +22,11 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.ObjectMapper;
-
-import java.security.Principal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -65,7 +66,7 @@ class AuthIntegrationTest {
 
     @Test
     void registrationPersistsHashedPasswordAndReturnsPublicFields() throws Exception {
-        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(postWithCsrf("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(registration())))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.id").isNumber())
@@ -99,7 +100,7 @@ class AuthIntegrationTest {
         request.setEmail(email);
         request.setNickname(nickname);
         request.setPassword(password);
-        mvc.perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(postWithCsrf("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
         assertThat(users.count()).isZero();
@@ -108,7 +109,7 @@ class AuthIntegrationTest {
     @Test
     void loginTokenAuthenticatesOnlyTheRequestThatCarriesIt() throws Exception {
         auth.register(registration());
-        String response = mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+        String response = mvc.perform(postWithCsrf("/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(login(EMAIL, PASSWORD))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty())
@@ -140,6 +141,41 @@ class AuthIntegrationTest {
         assertThat(users.findUserByEmail(EMAIL)).isEmpty();
         assertThatThrownBy(() -> auth.login(login(EMAIL, PASSWORD)))
                 .isInstanceOf(BadCredentialsException.class);
+    }
+
+    @Test
+    void registrationRejectsCookieWithoutCsrfHeader() throws Exception {
+        mvc.perform(post("/auth/register")
+                        .cookie(csrfCookie())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(registration())))
+                .andExpect(status().isForbidden());
+        assertThat(users.findUserByEmail(EMAIL)).isEmpty();
+    }
+
+    @Test
+    void loginRejectsMismatchedCsrfHeader() throws Exception {
+        auth.register(registration());
+        mvc.perform(post("/auth/login")
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", "incorrect")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(login(EMAIL, PASSWORD))))
+                .andExpect(status().isForbidden())
+                .andExpect(cookie().doesNotExist("refreshToken"));
+    }
+
+    private MockHttpServletRequestBuilder postWithCsrf(String path) throws Exception {
+        Cookie csrf = csrfCookie();
+        return post(path).cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue());
+    }
+
+    private Cookie csrfCookie() throws Exception {
+        return mvc.perform(get("/auth/csrf"))
+                .andExpect(status().isNoContent())
+                .andExpect(cookie().exists("XSRF-TOKEN"))
+                .andExpect(cookie().httpOnly("XSRF-TOKEN", false))
+                .andReturn().getResponse().getCookie("XSRF-TOKEN");
     }
 
     private UserRegistrationRequestDto registration() {
