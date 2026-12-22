@@ -16,7 +16,10 @@ RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:alpine AS runtime
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 \
+    NGINX_ENVSUBST_FILTER=^NGINX_LOCAL_RESOLVERS$
+
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /workspace/dist/ /usr/share/nginx/html/
 
 USER 101:101
