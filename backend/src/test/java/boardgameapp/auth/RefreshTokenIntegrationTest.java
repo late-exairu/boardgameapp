@@ -35,8 +35,8 @@ class RefreshTokenIntegrationTest {
         auth.register(request);
         User user = users.findUserByEmail(request.getEmail()).orElseThrow();
 
-        String first = service.create(user);
-        String second = service.create(user);
+        String first = service.create(user).refreshToken();
+        String second = service.create(user).refreshToken();
         tokens.flush();
         entityManager.clear();
 

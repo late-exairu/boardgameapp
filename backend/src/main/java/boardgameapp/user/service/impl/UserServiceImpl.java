@@ -1,5 +1,6 @@
 package boardgameapp.user.service.impl;
 
+import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.EntityNotFoundException;
 import boardgameapp.common.exception.NicknameAlreadyExistsException;
 import boardgameapp.common.exception.PasswordChangeException;
@@ -31,6 +32,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
     private final ImageProcessingService imageProcessingService;
+    private final RefreshTokenService refreshTokenService;
 
     @Override
     public UserProfileResponseDto getMyProfile() {
@@ -74,6 +76,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void updatePassword(ChangePasswordRequestDto requestDto) {
         User user = getCurrentUserForUpdate();
+
         if (!passwordEncoder.matches(
                 requestDto.getCurrentPassword(),
                 user.getPassword()
@@ -95,6 +98,8 @@ public class UserServiceImpl implements UserService {
         user.setPassword(
                 passwordEncoder.encode(requestDto.getNewPassword())
         );
+
+        refreshTokenService.revokeAll(user.getId());
     }
 
     @Override

@@ -1,9 +1,10 @@
 package boardgameapp.auth.service.impl;
 
 import boardgameapp.auth.dto.UserLoginRequestDto;
-import boardgameapp.auth.dto.UserLoginResponseDto;
 import boardgameapp.auth.dto.UserRegistrationRequestDto;
 import boardgameapp.auth.service.AuthService;
+import boardgameapp.auth.service.AuthenticationResult;
+import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.EntityNotFoundException;
 import boardgameapp.common.exception.RegistrationException;
 import boardgameapp.security.AuthenticationService;
@@ -14,6 +15,7 @@ import boardgameapp.user.model.RoleName;
 import boardgameapp.user.model.User;
 import boardgameapp.user.repository.RoleRepository;
 import boardgameapp.user.repository.UserRepository;
+import boardgameapp.user.service.UserService;
 import java.time.LocalDateTime;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +30,8 @@ public class AuthServiceImpl implements AuthService {
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
+    private final UserService userService;
 
     @Override
     public UserResponseDto register(UserRegistrationRequestDto requestDto) {
@@ -53,7 +57,23 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public UserLoginResponseDto login(UserLoginRequestDto requestDto) {
+    public AuthenticationResult login(UserLoginRequestDto requestDto) {
         return authenticationService.authentication(requestDto);
+    }
+
+    @Override
+    public AuthenticationResult refresh(String token) {
+        return authenticationService.refresh(token);
+    }
+
+    @Override
+    public void logout(String token) {
+        refreshTokenService.revoke(token);
+    }
+
+    @Override
+    public void logoutAll() {
+        User user = userService.getCurrentUser();
+        refreshTokenService.revokeAll(user.getId());
     }
 }

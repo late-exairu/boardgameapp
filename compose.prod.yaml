@@ -37,6 +37,9 @@ services:
       JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
       SPRING_DOCKER_COMPOSE_ENABLED: "false"
       STORAGE_PATH: /app/uploads
+      REFRESH_COOKIE_SECURE: "true"
+      REFRESH_COOKIE_PATH: /api/auth
+      REFRESH_TOKEN_EXPIRATION: ${REFRESH_TOKEN_EXPIRATION:-30d}
     volumes:
       - avatar_data:/app/uploads
     depends_on:

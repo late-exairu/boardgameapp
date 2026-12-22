@@ -2,6 +2,7 @@ package boardgameapp.auth.service.impl;
 
 import boardgameapp.auth.model.RefreshToken;
 import boardgameapp.auth.repository.RefreshTokenRepository;
+import boardgameapp.auth.service.RefreshTokenResult;
 import boardgameapp.security.RefreshTokenGenerator;
 import boardgameapp.user.model.User;
 import java.time.Duration;
@@ -41,16 +42,19 @@ class RefreshTokenServiceImplTest {
     @Test
     void createReturnsRawTokenAndSavesOnlyItsHash() {
         User user = new User();
+        user.setEmail("player@example.com");
         when(generator.generate()).thenReturn("raw-token");
         when(generator.hash("raw-token")).thenReturn("token-hash");
 
         Instant before = Instant.now();
-        String result = service.create(user);
+        RefreshTokenResult result = service.create(user);
         Instant after = Instant.now();
 
         verify(repository).save(tokenCaptor.capture());
         RefreshToken saved = tokenCaptor.getValue();
-        assertThat(result).isEqualTo("raw-token");
+        assertThat(result.refreshToken()).isEqualTo("raw-token");
+        assertThat(result.username()).isEqualTo(user.getEmail());
+        assertThat(result.expiresAt()).isEqualTo(saved.getExpiresAt());
         assertThat(saved.getTokenHash()).isEqualTo("token-hash");
         assertThat(saved.getUser()).isSameAs(user);
         assertThat(saved.getFamilyId()).isNotNull();

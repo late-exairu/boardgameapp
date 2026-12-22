@@ -46,6 +46,9 @@ services:
       VITE_API_URL: /api
       API_PROXY_TARGET: http://backend:8080
       WATCH_USE_POLLING: "true"
+      REFRESH_COOKIE_SECURE: "false"
+      REFRESH_COOKIE_PATH: /api/auth
+      REFRESH_TOKEN_EXPIRATION: ${REFRESH_TOKEN_EXPIRATION:-30d}
     depends_on:
       - backend
     ports:
