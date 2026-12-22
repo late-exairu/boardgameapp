@@ -1,14 +1,15 @@
-package boardgameapp;
+package boardgameapp.auth;
 
 import boardgameapp.auth.dto.UserLoginRequestDto;
 import boardgameapp.auth.dto.UserRegistrationRequestDto;
+import boardgameapp.auth.service.AuthService;
 import boardgameapp.common.exception.RegistrationException;
 import boardgameapp.user.model.Role;
 import boardgameapp.user.model.RoleName;
 import boardgameapp.user.model.User;
 import boardgameapp.user.repository.RoleRepository;
 import boardgameapp.user.repository.UserRepository;
-import boardgameapp.auth.service.AuthService;
+import java.security.Principal;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -24,8 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.ObjectMapper;
-
-import java.security.Principal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
