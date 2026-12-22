@@ -1,14 +1,14 @@
 package boardgameapp;
 
-import boardgameapp.dto.user.UserLoginRequestDto;
-import boardgameapp.dto.user.UserRegistrationRequestDto;
-import boardgameapp.exception.RegistrationException;
-import boardgameapp.model.Role;
-import boardgameapp.model.RoleName;
-import boardgameapp.model.User;
-import boardgameapp.repository.RoleRepository;
-import boardgameapp.repository.UserRepository;
-import boardgameapp.service.AuthService;
+import boardgameapp.auth.dto.UserLoginRequestDto;
+import boardgameapp.auth.dto.UserRegistrationRequestDto;
+import boardgameapp.common.exception.RegistrationException;
+import boardgameapp.user.model.Role;
+import boardgameapp.user.model.RoleName;
+import boardgameapp.user.model.User;
+import boardgameapp.user.repository.RoleRepository;
+import boardgameapp.user.repository.UserRepository;
+import boardgameapp.auth.service.AuthService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
