@@ -1,0 +1,15 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--screen-max-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 16px var(--screen-padding) 0;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}

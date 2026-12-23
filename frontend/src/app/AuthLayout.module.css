@@ -1,0 +1,6 @@
+.layout {
+  width: 100%;
+  max-width: var(--screen-max-width);
+  margin: 0 auto;
+  padding: 0 var(--screen-padding);
+}
