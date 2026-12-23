@@ -39,10 +39,17 @@ from the same origin).
 src/
   api/          client.ts (fetch wrapper, ApiError, token storage), types.ts (DTOs),
                 auth.ts, games.ts — one module per backend area
-  app/          router.tsx, paths.ts, AppLayout.tsx (application shell)
-  pages/        route pages (placeholders until designs are ready)
-  web/i18n/     all UI texts — do not hardcode strings in components
+  app/          router.tsx, paths.ts, guards.tsx (RequireAuth / GuestOnly),
+                AuthLayout (auth screens), AppLayout + TabBar (logged-in shell)
+  assets/icons/ SVG icons exported from the Figma file
+  components/   ui/ — Button, TextField, Banner, Icon, StatusMessage…; auth/ — AuthScreen
+  features/     non-UI logic: auth form validation, backend error mapping
+  pages/        route pages: auth/ (design screens 1.1–1.10), collection/ (2.1), placeholders
+  styles/       global.css — design tokens (CSS variables) and text styles (.t-h1, .t-body…)
+  web/i18n/     all UI texts (en.ts is active) — do not hardcode strings in components
 ```
+
+Styling: CSS Modules per component + tokens from `styles/global.css`. Design: Figma file "TurnMemo".
 
 ## API client
 
@@ -58,5 +65,16 @@ try { ... } catch (e) {
 }
 ```
 
-The JWT from `authApi.login()` is stored in `localStorage` and sent as `Authorization: Bearer <token>`
-on every request unless `{ auth: false }` is passed.
+Auth flow (handled inside `client.ts`, pages don't need to care):
+
+- **JWT** from `authApi.login()` is stored in `localStorage` and sent as `Authorization: Bearer <token>`
+  unless `{ auth: false }` is passed (auth endpoints always use `auth: false`).
+- **CSRF:** every POST/PUT/PATCH/DELETE sends the `XSRF-TOKEN` cookie value in `X-XSRF-TOKEN`. If the
+  cookie is missing, the client first calls `GET /auth/csrf`.
+- **Refresh:** a 401 on a request with `auth` triggers `POST /auth/refresh` (refresh token = HttpOnly
+  cookie) and one retry. Parallel 401s share a single refresh. If refresh returns 401, the token is
+  cleared and the app redirects to `/login` (`setSessionEndedHandler` in `main.tsx`).
+- **Logout:** `authApi.logout()` → `POST /auth/logout`; `authApi.logoutAll()` → `POST /auth/logout-all`.
+
+The API must be same-origin (`/api` via the Vite proxy or nginx): cookies and the CSRF token don't work
+cross-origin. The dev proxy rewrites the refresh cookie path `/auth` → `/api/auth`.

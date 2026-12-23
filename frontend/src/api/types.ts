@@ -13,7 +13,7 @@ export interface RequestOptions extends Omit<RequestInit, 'method' | 'body'> {
 
 export type RequestOptionsWithoutBody = Omit<RequestOptions, 'body'>;
 
-// Mirrors backend/src/main/java/boardgameapp/dto/user — keep in sync.
+// Mirrors backend auth/dto and user/dto — keep in sync.
 
 export interface UserLoginRequest {
   email: string;
@@ -24,11 +24,11 @@ export interface UserLoginResponse {
   token: string;
 }
 
+/** Backend rules: nickname 6–30 chars of [a-zA-Z0-9_], password 6–30 chars. */
 export interface UserRegistrationRequest {
   email: string;
   nickname: string;
   password: string;
-  confirmPassword: string;
 }
 
 export interface UserResponse {
