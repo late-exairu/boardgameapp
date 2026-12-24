@@ -14,3 +14,9 @@ databaseChangeLog:
   - include:
       file: changes/005-create-refresh-tokens-table.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/006-create-games-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/007-create-users-games-table.yaml
+      relativeToChangelogFile: true

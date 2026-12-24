@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-create-users-games-table
+      author: boardgameapp
+      changes:
+        - createTable:
+            tableName: users_games
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_users_games_user_id
+                    references: users(id)
+              - column:
+                  name: game_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_users_games_game_id
+                    references: games(id)
+              - column:
+                  name: added_at
+                  type: TIMESTAMP(6)
+                  constraints:
+                    nullable: false
+
+        - addUniqueConstraint:
+            tableName: users_games
+            columnNames: user_id, game_id
+            constraintName: uk_users_games_user_game

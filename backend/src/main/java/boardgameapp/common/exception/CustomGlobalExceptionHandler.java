@@ -102,6 +102,8 @@ public class CustomGlobalExceptionHandler extends ResponseEntityExceptionHandler
                 String message = switch (name) {
                     case "uk_users_email" -> "User with this email already exists";
                     case "uk_users_nickname" -> "User with this nickname already exists";
+                    case "uk_users_games_user_game" ->
+                            "Game is already in your collection";
                     default -> null;
                 };
 
@@ -126,4 +128,14 @@ public class CustomGlobalExceptionHandler extends ResponseEntityExceptionHandler
         return new ResponseEntity<>(body, HttpStatus.UNAUTHORIZED);
     }
 
+    @ExceptionHandler(GameAlreadyInCollectionException.class)
+    public ResponseEntity<Object> handleGameAlreadyInCollection(
+            GameAlreadyInCollectionException ex
+    ) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("errors", ex.getMessage());
+
+        return new ResponseEntity<>(body, HttpStatus.CONFLICT);
+    }
 }
