@@ -58,6 +58,8 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/auth/register",
                                 "/auth/login",
+                                "/auth/forgot-password",
+                                "/auth/reset-password",
                                 "/auth/refresh",
                                 "/auth/logout"
                         )
@@ -65,6 +67,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/auth/csrf",
+                                "/auth/reset-password.html",
                                 "/users/*/avatar"
                         )
                         .permitAll()
