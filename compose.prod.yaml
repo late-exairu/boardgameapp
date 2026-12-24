@@ -18,8 +18,7 @@ services:
       retries: 24
 
   backend:
-    build:
-      context: ./backend
+    image: "${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME in .env}/boardgameapp-backend:${IMAGE_TAG:-latest}"
     restart: unless-stopped
     init: true
     read_only: true
@@ -45,7 +44,7 @@ services:
       JWT_EXPIRATION: ${JWT_EXPIRATION:-900000}
       SPRING_DOCKER_COMPOSE_ENABLED: "false"
       STORAGE_PATH: /app/uploads
-      REFRESH_COOKIE_SECURE: "true"
+      REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
       REFRESH_COOKIE_PATH: /api/auth
       REFRESH_TOKEN_EXPIRATION: ${REFRESH_TOKEN_EXPIRATION:-30d}
     volumes:
@@ -55,10 +54,7 @@ services:
         condition: service_healthy
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        VITE_API_URL: /api
+    image: "${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME in .env}/boardgameapp-frontend:${IMAGE_TAG:-latest}"
     restart: unless-stopped
     init: true
     cap_drop:

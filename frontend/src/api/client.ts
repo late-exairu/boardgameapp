@@ -114,7 +114,21 @@ async function readBody(response: Response, strict: boolean): Promise<unknown> {
   }
 }
 
+/**
+ * Messages from the backend error body. The backend's exception handler sends `errors` as a string
+ * or, for validation failures, as an array like ["nickname size must be between 6 and 30"].
+ */
+export function getErrorList(data: unknown): string[] {
+  if (!data || typeof data !== 'object') return [];
+  const { errors } = data as { errors?: unknown };
+  if (typeof errors === 'string') return errors.trim() ? [errors] : [];
+  if (Array.isArray(errors)) return errors.filter((e): e is string => typeof e === 'string' && e.trim() !== '');
+  return [];
+}
+
 function getErrorMessage(data: unknown, response: Response): string {
+  const errors = getErrorList(data);
+  if (errors.length) return errors.join('; ');
   if (data && typeof data === 'object') {
     const { message, error } = data as { message?: unknown; error?: unknown };
     if (typeof message === 'string' && message.trim()) return message;
@@ -129,12 +143,99 @@ function isAbortError(error: unknown): boolean {
   return name === 'AbortError' || name === 'TimeoutError';
 }
 
-/** For 204 / empty responses the result is `undefined`, so use `void` as `T` for such endpoints. */
+// --- CSRF (Spring `csrf.spa()`): cookie XSRF-TOKEN is echoed in the X-XSRF-TOKEN header ---
+
+const CSRF_COOKIE = 'XSRF-TOKEN';
+const CSRF_HEADER = 'X-XSRF-TOKEN';
+const UNSAFE_METHODS: ReadonlySet<HttpMethod> = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function readCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  for (const part of document.cookie.split(';')) {
+    const [key, ...value] = part.trim().split('=');
+    if (key === name) return decodeURIComponent(value.join('='));
+  }
+  return null;
+}
+
+let csrfRequest: Promise<unknown> | null = null;
+
+/** Returns the CSRF token, asking the backend to issue the cookie first if there is none. */
+async function getCsrfToken(): Promise<string | null> {
+  const token = readCookie(CSRF_COOKIE);
+  if (token) return token;
+
+  csrfRequest ??= send('GET', '/auth/csrf', { auth: false }).finally(() => {
+    csrfRequest = null;
+  });
+  await csrfRequest;
+  return readCookie(CSRF_COOKIE);
+}
+
+// --- Access token refresh (refresh token lives in an HttpOnly cookie the browser sends itself) ---
+
+let refreshRequest: Promise<string> | null = null;
+let sessionEndedHandler: (() => void) | null = null;
+
+/** Called once the session can't be renewed (refresh returned 401): the app sends the user to log in. */
+export function setSessionEndedHandler(handler: (() => void) | null): void {
+  sessionEndedHandler = handler;
+}
+
+function endSession(): void {
+  tokenStorage.clear();
+  sessionEndedHandler?.();
+}
+
+/**
+ * POST /auth/refresh without Bearer and body. Concurrent callers share one request: the backend
+ * rotates the refresh token, so a second parallel refresh would use an already revoked token.
+ */
+export function refreshAccessToken(): Promise<string> {
+  refreshRequest ??= send<{ token: string }>('POST', '/auth/refresh', { auth: false })
+    .then(({ token }) => {
+      tokenStorage.set(token);
+      return token;
+    })
+    .catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) endSession();
+      throw error;
+    })
+    .finally(() => {
+      refreshRequest = null;
+    });
+  return refreshRequest;
+}
+
+/**
+ * For 204 / empty responses the result is `undefined`, so use `void` as `T` for such endpoints.
+ * With `auth` (default) a 401 triggers one token refresh and a single retry of the request.
+ */
 export async function request<T = unknown>(
   method: HttpMethod,
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
+  const tokenUsed = tokenStorage.get();
+  try {
+    return await send<T>(method, path, options);
+  } catch (error) {
+    const canRefresh = options.auth !== false && error instanceof ApiError && error.status === 401;
+    if (!canRefresh) throw error;
+
+    // Another request may have refreshed the token while this one was in flight.
+    if (tokenStorage.get() === tokenUsed) {
+      try {
+        await refreshAccessToken();
+      } catch {
+        throw error;
+      }
+    }
+    return send<T>(method, path, options);
+  }
+}
+
+async function send<T>(method: HttpMethod, path: string, options: RequestOptions): Promise<T> {
   const { query, body, auth = true, headers, ...init } = options;
 
   const url = buildUrl(path, query);
@@ -153,6 +254,11 @@ export async function request<T = unknown>(
   if (auth && !finalHeaders.has('Authorization')) {
     const token = tokenStorage.get();
     if (token) finalHeaders.set('Authorization', `Bearer ${token}`);
+  }
+
+  if (UNSAFE_METHODS.has(method) && !finalHeaders.has(CSRF_HEADER)) {
+    const csrfToken = await getCsrfToken();
+    if (csrfToken) finalHeaders.set(CSRF_HEADER, csrfToken);
   }
 
   let response: Response;

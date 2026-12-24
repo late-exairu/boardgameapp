@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiClient, buildUrl, tokenStorage } from './client';
+import { ApiError, apiClient, buildUrl, setSessionEndedHandler, tokenStorage } from './client';
 
 const fetchMock = vi.fn<typeof fetch>();
+let cookies = '';
 
 function createMemoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -34,9 +35,16 @@ beforeEach(() => {
   vi.stubEnv('VITE_API_URL', 'http://api.test/');
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('localStorage', createMemoryStorage());
+  cookies = 'XSRF-TOKEN=csrf-1';
+  vi.stubGlobal('document', {
+    get cookie() {
+      return cookies;
+    },
+  });
 });
 
 afterEach(() => {
+  setSessionEndedHandler(null);
   fetchMock.mockReset();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -174,6 +182,24 @@ describe('apiClient errors', () => {
     });
   });
 
+  it('reads the backend "errors" field (string or array)', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ timestamp: 'now', errors: 'Invalid email or password' }, { status: 401 }),
+    );
+    await expect(apiClient.post('/auth/login', {}, { auth: false })).rejects.toMatchObject({
+      status: 401,
+      message: 'Invalid email or password',
+    });
+
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ errors: ['nickname size must be between 6 and 30', 'password must not be blank'] }, { status: 400 }),
+    );
+    await expect(apiClient.post('/auth/register', {})).rejects.toMatchObject({
+      status: 400,
+      message: 'nickname size must be between 6 and 30; password must not be blank',
+    });
+  });
+
   it('falls back to a generic message when the error body is empty', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 403, statusText: 'Forbidden' }));
 
@@ -197,5 +223,109 @@ describe('apiClient errors', () => {
     fetchMock.mockRejectedValue(abort);
 
     await expect(apiClient.get('/x')).rejects.toBe(abort);
+  });
+});
+
+describe('CSRF', () => {
+  it('sends the XSRF-TOKEN cookie as X-XSRF-TOKEN on unsafe methods only', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({}));
+
+    await apiClient.get('/x');
+    expect(lastCall().headers.has('X-XSRF-TOKEN')).toBe(false);
+
+    for (const call of [apiClient.post, apiClient.put, apiClient.patch]) {
+      await call('/x', {});
+      expect(lastCall().headers.get('X-XSRF-TOKEN')).toBe('csrf-1');
+    }
+    await apiClient.delete('/x');
+    expect(lastCall().headers.get('X-XSRF-TOKEN')).toBe('csrf-1');
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
+  it('asks GET /auth/csrf for the cookie first when it is missing', async () => {
+    cookies = '';
+    fetchMock.mockImplementation(async (url) => {
+      if (String(url).endsWith('/auth/csrf')) {
+        cookies = 'other=1; XSRF-TOKEN=fresh%3Dtoken';
+        return new Response(null, { status: 204 });
+      }
+      return jsonResponse({ ok: true });
+    });
+
+    await apiClient.post('/auth/login', { email: 'a@b.c' }, { auth: false });
+
+    expect(fetchMock.mock.calls.map(([url, init]) => `${init?.method} ${String(url)}`)).toEqual([
+      'GET http://api.test/auth/csrf',
+      'POST http://api.test/auth/login',
+    ]);
+    expect(lastCall().headers.get('X-XSRF-TOKEN')).toBe('fresh=token');
+  });
+});
+
+describe('token refresh', () => {
+  // Protected endpoint accepts only "new"; refresh returns "new".
+  function backendWithExpiredToken() {
+    fetchMock.mockImplementation(async (url, init) => {
+      if (String(url).endsWith('/auth/refresh')) return jsonResponse({ token: 'new' });
+      const auth = new Headers(init?.headers).get('Authorization');
+      return auth === 'Bearer new' ? jsonResponse({ ok: true }) : jsonResponse({ errors: 'expired' }, { status: 401 });
+    });
+  }
+  const refreshCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/auth/refresh'));
+
+  it('refreshes on 401 and retries the request with the new token', async () => {
+    tokenStorage.set('old');
+    backendWithExpiredToken();
+
+    await expect(apiClient.get('/private')).resolves.toEqual({ ok: true });
+
+    const [, refreshInit] = refreshCalls()[0];
+    expect(refreshInit?.method).toBe('POST');
+    expect(refreshInit?.body).toBeUndefined();
+    expect(new Headers(refreshInit?.headers).has('Authorization')).toBe(false);
+    expect(new Headers(refreshInit?.headers).get('X-XSRF-TOKEN')).toBe('csrf-1');
+    expect(tokenStorage.get()).toBe('new');
+  });
+
+  it('runs a single refresh for parallel 401s', async () => {
+    tokenStorage.set('old');
+    backendWithExpiredToken();
+
+    const results = await Promise.all([apiClient.get('/a'), apiClient.get('/b'), apiClient.post('/c', {})]);
+
+    expect(results).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
+    expect(refreshCalls()).toHaveLength(1);
+  });
+
+  it('ends the session when refresh also returns 401', async () => {
+    const onSessionEnded = vi.fn();
+    setSessionEndedHandler(onSessionEnded);
+    tokenStorage.set('old');
+    fetchMock.mockImplementation(async () => jsonResponse({ errors: 'Authentication is required' }, { status: 401 }));
+
+    await expect(apiClient.get('/private')).rejects.toMatchObject({ status: 401, url: 'http://api.test/private' });
+    expect(tokenStorage.get()).toBeNull();
+    expect(onSessionEnded).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the session when refresh fails for another reason (e.g. offline)', async () => {
+    const onSessionEnded = vi.fn();
+    setSessionEndedHandler(onSessionEnded);
+    tokenStorage.set('old');
+    fetchMock.mockImplementation(async (url) => {
+      if (String(url).endsWith('/auth/refresh')) throw new TypeError('Failed to fetch');
+      return jsonResponse({}, { status: 401 });
+    });
+
+    await expect(apiClient.get('/private')).rejects.toMatchObject({ status: 401 });
+    expect(tokenStorage.get()).toBe('old');
+    expect(onSessionEnded).not.toHaveBeenCalled();
+  });
+
+  it('does not refresh for auth: false requests (wrong password on login)', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ errors: 'Invalid email or password' }, { status: 401 }));
+
+    await expect(apiClient.post('/auth/login', {}, { auth: false })).rejects.toMatchObject({ status: 401 });
+    expect(refreshCalls()).toHaveLength(0);
   });
 });

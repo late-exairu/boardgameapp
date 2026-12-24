@@ -1,6 +1,6 @@
 name: CI
 
-run-name: ${{ github.actor }} - ${{ github.ref_name}} -${{ github.sha }}
+run-name: ${{ github.actor }} - ${{ github.ref_name}} - ${{ github.sha }}
 
 on:
   pull_request:
@@ -80,6 +80,7 @@ jobs:
         env:
           MYSQL_PASSWORD: ci-only-mysql-password
           JWT_SECRET: ci-only-jwt-secret-for-compose-validation
+          DOCKERHUB_USERNAME: ci-only
           JWT_EXPIRATION: "3600000"
         run: |
           docker compose --profile dev config --quiet
@@ -87,6 +88,7 @@ jobs:
 
   container-images:
     name: Container images
+    needs: [backend, frontend, compose]
     runs-on: ubuntu-latest
     concurrency:
       group: docker-publish-${{ github.ref }}
@@ -120,3 +122,38 @@ jobs:
             docker push "${DOCKERHUB_USERNAME}/boardgameapp-${image}:latest"
             docker push "${DOCKERHUB_USERNAME}/boardgameapp-${image}:${IMAGE_TAG}"
           done
+
+  deploy:
+    name: Deploy production
+    needs: [backend, frontend, compose, container-images]
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.AZURE_CLIENT_ID != '' &&
+      vars.AZURE_TENANT_ID != '' &&
+      vars.AZURE_SUBSCRIPTION_ID != '' &&
+      vars.AZURE_RESOURCE_GROUP != '' &&
+      vars.AZURE_VM_NAME != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Log in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the published commit images
+        env:
+          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          AZURE_VM_NAME: ${{ vars.AZURE_VM_NAME }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          az vm run-command invoke \
+            --resource-group "$AZURE_RESOURCE_GROUP" \
+            --name "$AZURE_VM_NAME" \
+            --command-id RunShellScript \
+            --scripts "/usr/local/sbin/boardgameapp-deploy '${IMAGE_TAG}'"
