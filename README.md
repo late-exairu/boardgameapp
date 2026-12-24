@@ -119,10 +119,11 @@ flowchart LR
 
 The production Dockerfiles build a Java runtime image and a static frontend served by unprivileged Nginx. The frontend proxies `/api/*` to the backend within the Compose network, and the database and backend ports are not published to the host.
 
-Set strong, unique `MYSQL_PASSWORD` and `JWT_SECRET` values in `.env`, then build and start the stack:
+Set `DOCKERHUB_USERNAME`, `MYSQL_PASSWORD`, and `JWT_SECRET` in `.env`. Use the Docker Hub username configured in GitHub Actions. The production images must be publicly pullable by the VM:
 
 ```sh
-docker compose -f compose.prod.yaml up -d --build
+docker compose -f compose.prod.yaml pull
+docker compose -f compose.prod.yaml up -d
 ```
 
 The frontend is bound to <http://127.0.0.1:8081>.
@@ -138,7 +139,7 @@ docker compose -f compose.prod.yaml down
 
 ## 📦 Docker Hub images
 
-On pushes to `main`, GitHub Actions publishes both images, tagged with `latest` and the commit SHA. Pull requests build the images but do not publish them.
+On pushes to `main`, GitHub Actions publishes both images, tagged with `latest` and the commit SHA. Once the Azure OIDC settings described in [the Terraform deployment guide](./infra/terraform/README.md) are configured, the workflow deploys that exact commit-tagged image to the VM after the tests pass. Pull requests build the images but do not publish or deploy them.
 
 | Component | Image                                        |
 | --------- | -------------------------------------------- |
