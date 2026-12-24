@@ -30,7 +30,7 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/boardgameapp?sslMode=DISABLED&allowPublicKeyRetrieval=true
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
-      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-http://localhost:8080/auth/reset-password.html}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-http://localhost:5173/reset-password}
       DB_USER: boardgame
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}

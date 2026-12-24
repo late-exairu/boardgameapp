@@ -30,7 +30,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -97,7 +96,6 @@ class PasswordResetIntegrationTest {
     @Test
     void unknownEmailGetsSameResponseAndFormsRequireCsrf() throws Exception {
         request("unknown@example.com").andExpect(status().isAccepted());
-        mvc.perform(get(RESET + ".html")).andExpect(status().isOk());
         mvc.perform(post(FORGOT)).andExpect(status().isForbidden());
         mvc.perform(post(RESET)).andExpect(status().isForbidden());
         reset("invalid", "new-password").andExpect(status().isBadRequest());
@@ -128,7 +126,7 @@ class PasswordResetIntegrationTest {
         SimpleMailMessage message = inbox.poll(5, TimeUnit.SECONDS);
         assertThat(message).isNotNull();
         assertThat(message.getTo()).containsExactly(email);
-        assertThat(message.getText()).contains("https://example.test/api/auth/reset-password.html#token=");
+        assertThat(message.getText()).contains("https://example.test/reset-password#token=");
         return message.getText().split("#token=")[1].lines().findFirst().orElseThrow();
     }
 

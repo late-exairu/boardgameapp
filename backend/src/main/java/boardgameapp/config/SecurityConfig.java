@@ -67,7 +67,6 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/auth/csrf",
-                                "/auth/reset-password.html",
                                 "/users/*/avatar"
                         )
                         .permitAll()
