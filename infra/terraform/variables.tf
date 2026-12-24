@@ -43,6 +43,28 @@ variable "github_repository" {
   }
 }
 
+variable "github_repository_owner_id" {
+  description = "Immutable GitHub owner ID used in the Actions OIDC subject."
+  type        = string
+  default     = "5775252"
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_repository_owner_id))
+    error_message = "The GitHub owner ID must contain only digits."
+  }
+}
+
+variable "github_repository_id" {
+  description = "Immutable GitHub repository ID used in the Actions OIDC subject."
+  type        = string
+  default     = "1499458885"
+
+  validation {
+    condition     = can(regex("^[0-9]+$", var.github_repository_id))
+    error_message = "The GitHub repository ID must contain only digits."
+  }
+}
+
 variable "admin_username" {
   description = "Linux administrator account name."
   type        = string

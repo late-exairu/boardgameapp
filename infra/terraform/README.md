@@ -74,7 +74,7 @@ In the GitHub repository's **Settings → Secrets and variables → Actions → 
 | `AZURE_RESOURCE_GROUP` | Terraform output `resource_group_name` |
 | `AZURE_VM_NAME` | Terraform output `vm_name` |
 
-The Docker Hub namespace must match the Terraform `dockerhub_username` value and the `DOCKERHUB_USERNAME` Actions secret. Keep both image repositories public so the VM can pull them without storing a registry token there. The OIDC trust is restricted to this repository's `main` branch; set `github_repository` before applying if the repository owner/name changes.
+The Docker Hub namespace must match the Terraform `dockerhub_username` value and the `DOCKERHUB_USERNAME` Actions secret. Keep both image repositories public so the VM can pull them without storing a registry token there. The OIDC trust is restricted to this repository's `main` branch and uses GitHub's immutable owner/repository IDs. For a different repository, update `github_repository`, `github_repository_owner_id`, and `github_repository_id` before applying.
 
 To redeploy a commit manually, pass its full 40-character SHA:
 

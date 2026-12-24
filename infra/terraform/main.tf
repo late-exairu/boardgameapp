@@ -5,6 +5,10 @@ resource "azurerm_resource_group" "app" {
 
 data "azurerm_client_config" "current" {}
 
+locals {
+  github_repository_parts = split("/", var.github_repository)
+}
+
 resource "azurerm_user_assigned_identity" "github_deploy" {
   name                = "${var.vm_name}-github-deploy"
   location            = azurerm_resource_group.app.location
@@ -16,7 +20,7 @@ resource "azurerm_federated_identity_credential" "github_main" {
   user_assigned_identity_id = azurerm_user_assigned_identity.github_deploy.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:${var.github_repository}:ref:refs/heads/main"
+  subject                   = "repo:${local.github_repository_parts[0]}@${var.github_repository_owner_id}/${local.github_repository_parts[1]}@${var.github_repository_id}:ref:refs/heads/main"
 }
 
 resource "azurerm_role_definition" "vm_deployer" {
