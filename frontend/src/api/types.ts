@@ -31,6 +31,17 @@ export interface UserRegistrationRequest {
   password: string;
 }
 
+/** POST /auth/forgot-password — always 202, also for unknown emails (no account enumeration). */
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+/** POST /auth/reset-password — token comes from the email link; password 6–30 chars. */
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+}
+
 export interface UserResponse {
   id: number;
   email: string;

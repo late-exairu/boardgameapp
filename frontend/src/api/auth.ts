@@ -1,5 +1,7 @@
 import { apiClient, tokenStorage } from './client';
 import type {
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
   UserLoginRequest,
   UserLoginResponse,
   UserRegistrationRequest,
@@ -18,6 +20,17 @@ export const authApi = {
 
   register(data: UserRegistrationRequest): Promise<UserResponse> {
     return apiClient.post<UserResponse>('/auth/register', data, { auth: false });
+  },
+
+  /** Sends the reset email (async on the backend; one email per minute per account). */
+  forgotPassword(data: ForgotPasswordRequest): Promise<void> {
+    return apiClient.post<void>('/auth/forgot-password', data, { auth: false });
+  },
+
+  /** Sets the new password. The backend revokes all sessions, so the local token goes too. */
+  async resetPassword(data: ResetPasswordRequest): Promise<void> {
+    await apiClient.post<void>('/auth/reset-password', data, { auth: false });
+    tokenStorage.clear();
   },
 
   test(): Promise<string> {
