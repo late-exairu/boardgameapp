@@ -75,6 +75,47 @@ describe('authApi', () => {
     expect(authApi.isAuthenticated()).toBe(false);
   });
 
+  it('forgotPassword posts the email to /auth/forgot-password with CSRF and without Bearer', async () => {
+    tokenStorage.set('jwt');
+    fetchMock.mockResolvedValue(new Response(null, { status: 202 }));
+
+    await expect(authApi.forgotPassword({ email: 'a@b.c' })).resolves.toBeUndefined();
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(call(0)).toMatchObject({ url: '/api/auth/forgot-password', method: 'POST' });
+    expect(init?.body).toBe('{"email":"a@b.c"}');
+    expect(call(0).headers.has('Authorization')).toBe(false);
+    expect(call(0).headers.get('X-XSRF-TOKEN')).toBe('csrf-1');
+  });
+
+  it('resetPassword posts token + new password and drops the local session', async () => {
+    tokenStorage.set('jwt');
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await authApi.resetPassword({ token: 'tok', newPassword: 'newpass123' });
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(call(0)).toMatchObject({ url: '/api/auth/reset-password', method: 'POST' });
+    expect(init?.body).toBe('{"token":"tok","newPassword":"newpass123"}');
+    expect(authApi.isAuthenticated()).toBe(false);
+  });
+
+  it('resetPassword keeps the session when the backend rejects the link', async () => {
+    tokenStorage.set('jwt');
+    fetchMock.mockResolvedValue(
+      new Response('{"errors":"Invalid or expired reset link"}', {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    await expect(authApi.resetPassword({ token: 'bad', newPassword: 'newpass123' })).rejects.toMatchObject({
+      status: 400,
+      message: 'Invalid or expired reset link',
+    });
+    expect(authApi.isAuthenticated()).toBe(true);
+  });
+
   it('test() calls GET /auth/test and returns the plain-text body', async () => {
     fetchMock.mockResolvedValue(new Response('Ok', { headers: { 'Content-Type': 'text/plain' } }));
 

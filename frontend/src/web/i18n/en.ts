@@ -45,6 +45,7 @@ export const en = {
       passwordRequired: 'Enter your password',
       passwordTooShort: 'Use at least 8 characters',
       passwordTooLong: 'Use no more than 30 characters',
+      passwordSameAsCurrent: 'Choose a password different from your current one',
       invalidCredentials: {
         title: 'Incorrect email or password',
         text: 'Check them and try again.',
@@ -90,7 +91,6 @@ export const en = {
     },
     setPassword: {
       title: 'Set a new password',
-      forPrefix: 'For ',
       submit: 'Save password',
     },
     passwordUpdated: {

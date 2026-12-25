@@ -75,6 +75,9 @@ Auth flow (handled inside `client.ts`, pages don't need to care):
   cookie) and one retry. Parallel 401s share a single refresh. If refresh returns 401, the token is
   cleared and the app redirects to `/login` (`setSessionEndedHandler` in `main.tsx`).
 - **Logout:** `authApi.logout()` → `POST /auth/logout`; `authApi.logoutAll()` → `POST /auth/logout-all`.
+- **Password reset:** `authApi.forgotPassword()` → `POST /auth/forgot-password` (always 202); the email
+  links to `/reset-password#token=…`; `authApi.resetPassword()` → `POST /auth/reset-password`, then the
+  user logs in again. Locally the emails are in Mailpit: <http://localhost:8025>.
 
 The API must be same-origin (`/api` via the Vite proxy or nginx): cookies and the CSRF token don't work
 cross-origin. The dev proxy rewrites the refresh cookie path `/auth` → `/api/auth`.
