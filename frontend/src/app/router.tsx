@@ -1,23 +1,57 @@
 import { createBrowserRouter } from 'react-router';
+import { CheckEmailPage } from '../pages/auth/CheckEmailPage';
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
+import { LogInPage } from '../pages/auth/LogInPage';
+import { PasswordUpdatedPage } from '../pages/auth/PasswordUpdatedPage';
+import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
+import { SignUpPage } from '../pages/auth/SignUpPage';
+import { WelcomePage } from '../pages/auth/WelcomePage';
+import { CollectionPage } from '../pages/collection/CollectionPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
+import { ProfilePage } from '../pages/ProfilePage';
 import { AppLayout } from './AppLayout';
+import { AuthLayout } from './AuthLayout';
+import { GuestOnly, RequireAuth } from './guards';
 import { paths } from './paths';
 
 export const router = createBrowserRouter([
   {
-    path: paths.home,
-    element: <AppLayout />,
+    element: <AuthLayout />,
     children: [
-      { index: true, element: <PlaceholderPage titleKey="pages.home.title" /> },
-      { path: paths.games, element: <PlaceholderPage titleKey="pages.games.title" /> },
-      { path: paths.collection, element: <PlaceholderPage titleKey="pages.collection.title" /> },
-      { path: paths.sessions, element: <PlaceholderPage titleKey="pages.sessions.title" /> },
-      { path: paths.statistics, element: <PlaceholderPage titleKey="pages.statistics.title" /> },
-      { path: paths.profile, element: <PlaceholderPage titleKey="pages.profile.title" /> },
-      { path: paths.login, element: <PlaceholderPage titleKey="pages.login.title" /> },
-      { path: paths.register, element: <PlaceholderPage titleKey="pages.register.title" /> },
+      {
+        element: <GuestOnly />,
+        children: [
+          { path: paths.welcome, element: <WelcomePage /> },
+          { path: paths.register, element: <SignUpPage /> },
+          { path: paths.login, element: <LogInPage /> },
+        ],
+      },
+      // Password reset stays reachable when logged in: the link comes from an email.
+      { path: paths.forgotPassword, element: <ForgotPasswordPage /> },
+      { path: paths.forgotPasswordSent, element: <CheckEmailPage /> },
+      { path: paths.resetPassword, element: <ResetPasswordPage /> },
+      { path: paths.resetPasswordDone, element: <PasswordUpdatedPage /> },
+      { path: paths.terms, element: <PlaceholderPage titleKey="pages.terms.title" /> },
+      { path: paths.privacy, element: <PlaceholderPage titleKey="pages.privacy.title" /> },
       { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: paths.home, element: <PlaceholderPage titleKey="pages.home.title" /> },
+          { path: paths.collection, element: <CollectionPage /> },
+          { path: paths.games, element: <PlaceholderPage titleKey="pages.games.title" /> },
+          { path: paths.sessions, element: <PlaceholderPage titleKey="pages.sessions.title" /> },
+          { path: paths.logSession, element: <PlaceholderPage titleKey="pages.logSession.title" /> },
+          { path: paths.statistics, element: <PlaceholderPage titleKey="pages.statistics.title" /> },
+          { path: paths.profile, element: <ProfilePage /> },
+        ],
+      },
     ],
   },
 ]);

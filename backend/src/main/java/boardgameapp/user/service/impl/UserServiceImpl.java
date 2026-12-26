@@ -1,5 +1,6 @@
 package boardgameapp.user.service.impl;
 
+import boardgameapp.auth.repository.PasswordResetTokenRepository;
 import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.EntityNotFoundException;
 import boardgameapp.common.exception.NicknameAlreadyExistsException;
@@ -32,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final FileStorageService fileStorageService;
     private final ImageProcessingService imageProcessingService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final RefreshTokenService refreshTokenService;
 
     @Override
@@ -99,6 +101,7 @@ public class UserServiceImpl implements UserService {
                 passwordEncoder.encode(requestDto.getNewPassword())
         );
 
+        passwordResetTokenRepository.invalidateByUserId(user.getId());
         refreshTokenService.revokeAll(user.getId());
     }
 
