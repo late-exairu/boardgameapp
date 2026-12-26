@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { authApi } from '../../api/auth';
 import { paths } from '../../app/paths';
 import { AuthPrompt, AuthScreen } from '../../components/auth/AuthScreen';
 import { Banner } from '../../components/ui/Banner';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
-import { requestPasswordReset } from '../../features/auth/passwordReset';
+import { mapForgotPasswordError } from '../../features/auth/serverErrors';
 import { validateEmail } from '../../features/auth/validation';
 import { t, type TranslationKey } from '../../web/i18n';
 import styles from './auth.module.css';
@@ -30,13 +31,17 @@ export function ForgotPasswordPage() {
     setError(validationError);
     if (validationError) return;
 
+    const address = email.trim();
     setSubmitting(true);
     try {
-      await requestPasswordReset(email.trim());
-      navigate(paths.forgotPasswordSent, { state: { email: email.trim() } satisfies CheckEmailState });
-    } catch {
-      setGenericError(true);
+      // 202 whether or not the account exists, so the next screen says "if an account exists".
+      await authApi.forgotPassword({ email: address });
+      navigate(paths.forgotPasswordSent, { state: { email: address } satisfies CheckEmailState });
+    } catch (submitError) {
       setSubmitting(false);
+      const fieldError = mapForgotPasswordError(submitError);
+      if (fieldError) setError(fieldError);
+      else setGenericError(true);
     }
   }
 
