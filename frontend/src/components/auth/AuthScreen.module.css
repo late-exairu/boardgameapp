@@ -1,0 +1,42 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100dvh;
+  padding: 24px 0;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.messageBody {
+  gap: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.footer {
+  flex-shrink: 0;
+}
+
+.prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

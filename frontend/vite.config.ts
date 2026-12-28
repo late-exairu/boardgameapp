@@ -20,6 +20,10 @@ export default defineConfig(({ mode }) => {
           target: apiProxyTarget,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, ''),
+          // The backend's default refresh cookie path is /auth, but the browser calls /api/auth/*.
+          // Without this the refreshToken cookie is never sent back. No-op if the backend already
+          // uses REFRESH_COOKIE_PATH=/api/auth (as in compose.prod.yaml).
+          cookiePathRewrite: { '/auth': '/api/auth' },
         },
       },
     },

@@ -1,10 +1,13 @@
 package boardgameapp.auth.controller;
 
+import boardgameapp.auth.dto.ForgotPasswordRequestDto;
+import boardgameapp.auth.dto.ResetPasswordRequestDto;
 import boardgameapp.auth.dto.UserLoginRequestDto;
 import boardgameapp.auth.dto.UserLoginResponseDto;
 import boardgameapp.auth.dto.UserRegistrationRequestDto;
 import boardgameapp.auth.service.AuthService;
 import boardgameapp.auth.service.AuthenticationResult;
+import boardgameapp.auth.service.PasswordResetService;
 import boardgameapp.auth.service.RefreshTokenCookieService;
 import boardgameapp.auth.service.RefreshTokenResult;
 import boardgameapp.user.dto.UserResponseDto;
@@ -30,8 +33,25 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Tag(name = "Auth API", description = "API for managing authentication")
 public class AuthController {
+    private final PasswordResetService passwordResetService;
     private final AuthService authService;
     private final RefreshTokenCookieService refreshTokenCookieService;
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(summary = "Request a password reset email")
+    public void forgotPassword(@RequestBody @Valid ForgotPasswordRequestDto requestDto) {
+        passwordResetService.requestReset(requestDto.email());
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Set a new password using a one-time link")
+    public ResponseEntity<Void> resetPassword(
+            @RequestBody @Valid ResetPasswordRequestDto requestDto
+    ) {
+        passwordResetService.resetPassword(requestDto.token(), requestDto.newPassword());
+        return buildLogoutResponse();
+    }
 
     @PostMapping("/login")
     @Operation(summary = "Login", description = "User authentication")

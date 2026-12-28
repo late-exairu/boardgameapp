@@ -1,0 +1,87 @@
+/* Spacing inside the auth forms, taken from the Figma auto-layout gaps. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formLoose {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+/* Fields + right-aligned "Forgot password?" link. */
+.fieldsWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inlineLink {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* 1.1 Welcome */
+.hero {
+  /* The design centers the hero in the whole frame above the buttons, ignoring the top padding. */
+  margin-top: -24px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 163px;
+  height: 99px;
+  padding: 10px;
+  border: 1px solid var(--muted);
+  border-radius: 15px;
+  background: var(--border-strong);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+
+.heroTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -1,0 +1,93 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - nginx
+  - openssl
+  - curl
+
+bootcmd:
+  - [mkdir, -p, /opt/boardgameapp]
+
+write_files:
+  - path: /etc/nginx/sites-available/boardgameapp
+    owner: root:root
+    permissions: "0644"
+    content: |
+      server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+          server_name _;
+
+          location / {
+              proxy_pass http://127.0.0.1:8081;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+          }
+      }
+
+  - path: /usr/local/sbin/boardgameapp-deploy
+    owner: root:root
+    permissions: "0750"
+    content: |
+      #!/usr/bin/env bash
+      set -Eeuo pipefail
+
+      IMAGE_TAG="$${1:-}"
+      if [[ "$IMAGE_TAG" != "latest" && ! "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "Usage: boardgameapp-deploy <40-character-commit-sha|latest>" >&2
+          exit 2
+      fi
+
+      SOURCE_REF="$IMAGE_TAG"
+      if [[ "$IMAGE_TAG" == "latest" ]]; then
+          SOURCE_REF=main
+      fi
+
+      install -d -m 0755 /usr/local/lib/boardgameapp
+      curl --fail --silent --show-error --location \
+          "https://raw.githubusercontent.com/${github_repository}/$SOURCE_REF/infra/terraform/boardgameapp-deploy.sh" \
+          --output /usr/local/lib/boardgameapp/boardgameapp-deploy.sh
+      exec /bin/bash /usr/local/lib/boardgameapp/boardgameapp-deploy.sh "$IMAGE_TAG" "${github_repository}"
+
+  - path: /usr/local/sbin/boardgameapp-bootstrap
+    owner: root:root
+    permissions: "0750"
+    content: |
+      #!/usr/bin/env bash
+      set -Eeuo pipefail
+
+      APP_DIR=/opt/boardgameapp
+      install -d -o ${admin_username} -g ${admin_username} "$APP_DIR"
+      if [ ! -f "$APP_DIR/.env" ]; then
+          MYSQL_PASSWORD="$(openssl rand -hex 32)"
+          JWT_SECRET="$(openssl rand -hex 32)"
+          umask 077
+          cat > "$APP_DIR/.env" <<EOF
+      MYSQL_PASSWORD=$MYSQL_PASSWORD
+      JWT_SECRET=$JWT_SECRET
+      DOCKERHUB_USERNAME=${dockerhub_username}
+      IMAGE_TAG=latest
+      JWT_EXPIRATION=900000
+      REFRESH_TOKEN_EXPIRATION=30d
+      REFRESH_COOKIE_SECURE=false
+      EOF
+          chown ${admin_username}:${admin_username} "$APP_DIR/.env"
+          chmod 600 "$APP_DIR/.env"
+      fi
+
+      systemctl enable --now docker
+      usermod -aG docker ${admin_username}
+      systemctl enable --now nginx
+      ln -sfn /etc/nginx/sites-available/boardgameapp /etc/nginx/sites-enabled/boardgameapp
+      rm -f /etc/nginx/sites-enabled/default
+      nginx -t
+      systemctl reload nginx
+
+      /usr/local/sbin/boardgameapp-deploy latest
+
+runcmd:
+  - [bash, -lc, "/usr/local/sbin/boardgameapp-bootstrap"]
