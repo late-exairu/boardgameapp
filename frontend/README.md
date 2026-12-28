@@ -46,8 +46,8 @@ src/
   assets/icons/ SVG icons exported from the Figma file
   components/   ui/ — Button, TextField, SearchField, Banner, Icon, StatusMessage…; auth/ — AuthScreen
   features/     auth/ — AuthProvider + useAuth, validation, backend error mapping;
-                collection/, games/ — TanStack Query hooks, GameCard
-  pages/        route pages: auth/ (design screens 1.1–1.10), collection/ (2.1–2.2), placeholders
+                collection/, games/, profile/ — TanStack Query hooks and helpers, GameCard
+  pages/        route pages: auth/ (1.1–1.10), collection/ (2.1–2.2), profile/ (5.1–5.5), placeholders
   styles/       global.css — design tokens (CSS variables) and text styles (.t-h1, .t-body…)
   web/i18n/     all UI texts (en.ts is active) — do not hardcode strings in components
 ```

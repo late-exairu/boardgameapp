@@ -7,12 +7,12 @@ import { Banner } from '../../components/ui/Banner';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { StatusMessage } from '../../components/ui/StatusMessage';
 import { TextField } from '../../components/ui/TextField';
-import { useAuth } from '../../features/auth/authContext';
 import { parseResetToken } from '../../features/auth/resetLink';
 import { mapResetPasswordError } from '../../features/auth/serverErrors';
 import { validateNewPassword } from '../../features/auth/validation';
 import { t, type TranslationKey } from '../../web/i18n';
 import styles from './auth.module.css';
+import type { PasswordUpdatedState } from './PasswordUpdatedPage';
 
 /**
  * Opened from the reset email: /reset-password#token=…
@@ -38,7 +38,6 @@ interface SetNewPasswordFormProps {
 
 function SetNewPasswordForm({ token, onExpired }: SetNewPasswordFormProps) {
   const navigate = useNavigate();
-  const { clearSession } = useAuth();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<TranslationKey>();
   const [genericError, setGenericError] = useState(false);
@@ -55,9 +54,8 @@ function SetNewPasswordForm({ token, onExpired }: SetNewPasswordFormProps) {
     setSubmitting(true);
     try {
       await authApi.resetPassword({ token, newPassword: password });
-      // The backend ended every session of this user, so this tab must forget its own too.
-      clearSession();
-      navigate(paths.resetPasswordDone, { replace: true });
+      // The backend ended every session; "Password updated" forgets this tab's one too.
+      navigate(paths.resetPasswordDone, { replace: true, state: { endSession: true } satisfies PasswordUpdatedState });
     } catch (submitError) {
       setSubmitting(false);
       const result = mapResetPasswordError(submitError);

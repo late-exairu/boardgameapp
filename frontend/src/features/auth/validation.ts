@@ -44,7 +44,7 @@ export interface SignUpValues {
 }
 
 export function validateSignUp(values: SignUpValues): FieldErrors<keyof SignUpValues> {
-  return withoutEmpty({
+  return collectErrors({
     nickname: validateNickname(values.nickname),
     email: validateEmail(values.email),
     password: validateNewPassword(values.password),
@@ -57,13 +57,14 @@ export interface LogInValues {
 }
 
 export function validateLogIn(values: LogInValues): FieldErrors<keyof LogInValues> {
-  return withoutEmpty({
+  return collectErrors({
     email: validateEmail(values.email),
     password: validateCurrentPassword(values.password),
   });
 }
 
-function withoutEmpty<Field extends string>(errors: Record<Field, TranslationKey | undefined>): FieldErrors<Field> {
+/** Keeps only the fields that have an error: `collectErrors({ a: undefined, b: 'x' })` → `{ b: 'x' }`. */
+export function collectErrors<Field extends string>(errors: Record<Field, TranslationKey | undefined>): FieldErrors<Field> {
   return Object.fromEntries(Object.entries(errors).filter(([, error]) => error)) as FieldErrors<Field>;
 }
 

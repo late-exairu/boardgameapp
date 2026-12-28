@@ -32,6 +32,10 @@ export type ForgotPasswordRequest = Schemas['ForgotPasswordRequestDto'];
 export type ResetPasswordRequest = Schemas['ResetPasswordRequestDto'];
 export type UserResponse = WithRequired<Schemas['UserResponseDto'], 'id' | 'email' | 'nickname'>;
 export type UserProfile = WithRequired<Schemas['UserProfileResponseDto'], 'id' | 'email' | 'nickname'>;
+/** PATCH /users/me — only the fields that are sent change. */
+export type UserUpdateRequest = Schemas['UserUpdateRequestDto'];
+export type ChangePasswordRequest = Schemas['ChangePasswordRequestDto'];
+export type UserAvatarResponse = WithRequired<Schemas['UserAvatarResponseDto'], 'avatarUrl'>;
 export type GameResponse = WithRequired<Schemas['GameResponseDto'], 'id' | 'title'>;
 export type GameRequest = Schemas['GameRequestDto'];
 

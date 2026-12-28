@@ -1,0 +1,96 @@
+/* 5.1 Profile */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.userHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.person {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.personInfo,
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nickname {
+  overflow-wrap: anywhere;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 5.2 Edit profile, 5.3 Change password */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.avatarUpload {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.avatarActions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* "Change photo" is a button that looks like the design's Link */
+.linkButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  text-decoration: underline;
+  text-decoration-thickness: 8%;
+  text-underline-offset: 8%;
+  cursor: pointer;
+}
+
+.linkButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.error {
+  color: var(--error);
+}
+
+/* Current password field + "Forgot password?" under it */
+.passwordGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.centered {
+  margin: auto 0;
+  text-align: center;
+}

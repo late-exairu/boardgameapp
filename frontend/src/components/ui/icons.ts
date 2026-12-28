@@ -4,6 +4,11 @@ import addOnPrimary from '../../assets/icons/add-on-primary.svg';
 import alert from '../../assets/icons/alert.svg';
 import arrowLeft from '../../assets/icons/arrow-left.svg';
 import chevronDown from '../../assets/icons/chevron-down.svg';
+import chevronRight from '../../assets/icons/chevron-right.svg';
+import menuEditProfile from '../../assets/icons/menu-edit-profile.svg';
+import menuLock from '../../assets/icons/menu-lock.svg';
+import menuLogOut from '../../assets/icons/menu-log-out.svg';
+import menuStats from '../../assets/icons/menu-stats.svg';
 import close from '../../assets/icons/close.svg';
 import eyeOff from '../../assets/icons/eye-off.svg';
 import eyeOnOutline from '../../assets/icons/eye-on-outline.svg';
@@ -45,6 +50,11 @@ export const icons = {
   alert: full(alert),
   arrowLeft: full(arrowLeft),
   chevronDown: full(chevronDown),
+  chevronRight: full(chevronRight),
+  menuEditProfile: full(menuEditProfile),
+  menuStats: full(menuStats),
+  menuLogOut: full(menuLogOut),
+  menuLock: { size: 24, parts: [{ src: menuLock, inset: '12.5% 18.75%', bleed: '-4.17% -5%' }] },
   search: full(search),
   people: full(people, 16),
   timeSmall: { size: 16, parts: [{ src: timeSmall, inset: '12.5%', bleed: '-6.25%' }] },
