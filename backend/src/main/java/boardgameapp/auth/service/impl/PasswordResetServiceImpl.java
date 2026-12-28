@@ -5,6 +5,7 @@ import boardgameapp.auth.repository.PasswordResetTokenRepository;
 import boardgameapp.auth.service.PasswordResetService;
 import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.email.EmailService;
+import boardgameapp.common.exception.ErrorCode;
 import boardgameapp.common.exception.PasswordChangeException;
 import boardgameapp.security.RefreshTokenGenerator;
 import boardgameapp.user.model.User;
@@ -88,12 +89,26 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Transactional
     public void resetPassword(String token, String newPassword) {
         PasswordResetToken reset = tokenRepository.findForReset(generator.hash(token))
-                .filter(value -> value.getExpiresAt().isAfter(Instant.now()))
-                .orElseThrow(() -> new PasswordChangeException("Invalid or expired reset link"));
+                .orElseThrow(() -> new PasswordChangeException(
+                        ErrorCode.RESET_LINK_INVALID,
+                        "Invalid reset link"
+                ));
+
+        if (!reset.getExpiresAt().isAfter(Instant.now())) {
+            throw new PasswordChangeException(
+                    ErrorCode.RESET_LINK_EXPIRED,
+                    "Reset link has expired"
+            );
+        }
+
         User user = reset.getUser();
         if (passwordEncoder.matches(newPassword, user.getPassword())) {
-            throw new PasswordChangeException("New password must differ from the current password");
+            throw new PasswordChangeException(
+                    ErrorCode.PASSWORD_NOT_CHANGED,
+                    "New password must differ from the current password"
+            );
         }
+
         user.setPassword(passwordEncoder.encode(newPassword));
         tokenRepository.delete(reset);
         refreshTokenService.revokeAll(user.getId());

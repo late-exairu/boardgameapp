@@ -4,6 +4,7 @@ import boardgameapp.auth.dto.ChangePasswordRequestDto;
 import boardgameapp.auth.dto.UserLoginRequestDto;
 import boardgameapp.auth.dto.UserRegistrationRequestDto;
 import boardgameapp.auth.mapper.RegistrationMapper;
+import boardgameapp.auth.repository.PasswordResetTokenRepository;
 import boardgameapp.auth.service.AuthService;
 import boardgameapp.auth.service.AuthenticationResult;
 import boardgameapp.auth.service.AuthenticationService;
@@ -32,6 +33,7 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationService authenticationService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final RegistrationMapper registrationMapper;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
@@ -113,6 +115,7 @@ public class AuthServiceImpl implements AuthService {
                 passwordEncoder.encode(requestDto.getNewPassword())
         );
 
+        passwordResetTokenRepository.invalidateByUserId(user.getId());
         refreshTokenService.revokeAll(user.getId());
     }
 }
