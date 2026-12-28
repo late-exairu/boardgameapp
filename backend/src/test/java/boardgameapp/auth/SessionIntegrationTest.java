@@ -170,7 +170,9 @@ class SessionIntegrationTest {
     void onlySuccessfulPasswordChangeRevokesAllSessions() throws Exception {
         Session first = login(email);
         Session second = login(email);
-        changePassword(first, "wrong-password").andExpect(status().isBadRequest());
+        changePassword(first, "wrong-password")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_CURRENT_PASSWORD"));
         assertThat(stored(first).isRevoked()).isFalse();
         assertThat(stored(second).isRevoked()).isFalse();
 
@@ -178,6 +180,14 @@ class SessionIntegrationTest {
                 .andExpect(cookie().maxAge(REFRESH, 0));
         refresh(first).andExpect(status().isUnauthorized());
         refresh(second).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void passwordChangePersistsAndRejectsOldPassword() throws Exception {
+        Session session = login(email);
+        changePassword(session, PASSWORD).andExpect(status().isNoContent());
+        loginWithPassword(email, PASSWORD).andExpect(status().isUnauthorized());
+        sessionFrom(loginWithPassword(email, "changed-password"));
     }
 
     private ResultActions changePassword(Session session, String current) throws Exception {
@@ -199,9 +209,13 @@ class SessionIntegrationTest {
     }
 
     private Session login(String address) throws Exception {
-        return sessionFrom(mvc.perform(withCsrf(post("/auth/login"))
+        return sessionFrom(loginWithPassword(address, PASSWORD));
+    }
+
+    private ResultActions loginWithPassword(String address, String password) throws Exception {
+        return mvc.perform(withCsrf(post("/auth/login"))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("email", address, "password", PASSWORD)))));
+                .content(json.writeValueAsString(Map.of("email", address, "password", password))));
     }
 
     private ResultActions refresh(Session session) throws Exception {

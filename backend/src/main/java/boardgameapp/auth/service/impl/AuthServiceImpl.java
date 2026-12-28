@@ -1,27 +1,30 @@
 package boardgameapp.auth.service.impl;
 
+import boardgameapp.auth.dto.ChangePasswordRequestDto;
 import boardgameapp.auth.dto.UserLoginRequestDto;
 import boardgameapp.auth.dto.UserRegistrationRequestDto;
+import boardgameapp.auth.mapper.RegistrationMapper;
 import boardgameapp.auth.service.AuthService;
 import boardgameapp.auth.service.AuthenticationResult;
+import boardgameapp.auth.service.AuthenticationService;
 import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.EntityNotFoundException;
 import boardgameapp.common.exception.ErrorCode;
+import boardgameapp.common.exception.PasswordChangeException;
 import boardgameapp.common.exception.RegistrationException;
-import boardgameapp.security.AuthenticationService;
 import boardgameapp.user.dto.UserResponseDto;
-import boardgameapp.user.mapper.UserMapper;
 import boardgameapp.user.model.Role;
 import boardgameapp.user.model.RoleName;
 import boardgameapp.user.model.User;
 import boardgameapp.user.repository.RoleRepository;
 import boardgameapp.user.repository.UserRepository;
-import boardgameapp.user.service.UserService;
+import boardgameapp.user.service.CurrentUserProvider;
 import java.time.LocalDateTime;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -29,10 +32,10 @@ public class AuthServiceImpl implements AuthService {
     private final AuthenticationService authenticationService;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final UserMapper userMapper;
+    private final RegistrationMapper registrationMapper;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
-    private final UserService userService;
+    private final CurrentUserProvider currentUserProvider;
 
     @Override
     public UserResponseDto register(UserRegistrationRequestDto requestDto) {
@@ -54,10 +57,10 @@ public class AuthServiceImpl implements AuthService {
                         "Can't find role User"
                 )
         );
-        User user = userMapper.toEntity(requestDto, Set.of(role));
+        User user = registrationMapper.toEntity(requestDto, Set.of(role));
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setCreatedAt(LocalDateTime.now());
-        return userMapper.toDto(userRepository.save(user));
+        return registrationMapper.toDto(userRepository.save(user));
     }
 
     @Override
@@ -77,7 +80,39 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void logoutAll() {
-        User user = userService.getCurrentUser();
+        User user = currentUserProvider.getCurrentUser();
+        refreshTokenService.revokeAll(user.getId());
+    }
+
+    @Override
+    @Transactional
+    public void updatePassword(ChangePasswordRequestDto requestDto) {
+        User user = currentUserProvider.getCurrentUserForUpdate();
+
+        if (!passwordEncoder.matches(
+                requestDto.getCurrentPassword(),
+                user.getPassword()
+        )) {
+            throw new PasswordChangeException(
+                    ErrorCode.INVALID_CURRENT_PASSWORD,
+                    "Current password is incorrect"
+            );
+        }
+
+        if (passwordEncoder.matches(
+                requestDto.getNewPassword(),
+                user.getPassword()
+        )) {
+            throw new PasswordChangeException(
+                    ErrorCode.PASSWORD_NOT_CHANGED,
+                    "New password must be different from the current password"
+            );
+        }
+
+        user.setPassword(
+                passwordEncoder.encode(requestDto.getNewPassword())
+        );
+
         refreshTokenService.revokeAll(user.getId());
     }
 }

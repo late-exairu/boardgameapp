@@ -1,6 +1,6 @@
 package boardgameapp.game.mapper;
 
-import boardgameapp.config.MapperConfig;
+import boardgameapp.common.mapper.MapperConfig;
 import boardgameapp.game.dto.GameRequestDto;
 import boardgameapp.game.dto.GameResponseDto;
 import boardgameapp.game.model.Game;

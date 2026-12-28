@@ -1,4 +1,4 @@
-package boardgameapp.config;
+package boardgameapp.common.mapper;
 
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.NullValueCheckStrategy;

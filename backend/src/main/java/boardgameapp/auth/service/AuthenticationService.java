@@ -1,10 +1,8 @@
-package boardgameapp.security;
+package boardgameapp.auth.service;
 
 import boardgameapp.auth.dto.UserLoginRequestDto;
-import boardgameapp.auth.service.AuthenticationResult;
-import boardgameapp.auth.service.RefreshTokenResult;
-import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.InvalidRefreshTokenException;
+import boardgameapp.security.JwtUtil;
 import boardgameapp.user.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;

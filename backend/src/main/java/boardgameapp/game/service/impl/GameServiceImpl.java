@@ -12,7 +12,7 @@ import boardgameapp.game.model.GameVisibility;
 import boardgameapp.game.repository.GameRepository;
 import boardgameapp.game.service.GameService;
 import boardgameapp.user.model.User;
-import boardgameapp.user.service.UserService;
+import boardgameapp.user.service.CurrentUserProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -25,7 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
-    private final UserService userService;
+    private final CurrentUserProvider currentUserProvider;
     private final GameMapper gameMapper;
     private final FileStorageService fileStorageService;
     private final ImageProcessingService imageProcessingService;
@@ -37,7 +37,7 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public Game getAccessibleGameById(Long id) {
-        Long userId = userService.getCurrentUser().getId();
+        Long userId = currentUserProvider.getCurrentUser().getId();
         return gameRepository.findAccessibleGame(
                 id,
                 userId,

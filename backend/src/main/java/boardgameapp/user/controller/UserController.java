@@ -1,7 +1,5 @@
 package boardgameapp.user.controller;
 
-import boardgameapp.auth.service.RefreshTokenCookieService;
-import boardgameapp.user.dto.ChangePasswordRequestDto;
 import boardgameapp.user.dto.UserAvatarResponseDto;
 import boardgameapp.user.dto.UserProfileResponseDto;
 import boardgameapp.user.dto.UserPublicProfileResponseDto;
@@ -12,11 +10,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseCookie;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,7 +34,6 @@ import org.springframework.web.multipart.MultipartFile;
 )
 public class UserController {
     private final UserService userService;
-    private final RefreshTokenCookieService refreshTokenCookieService;
 
     @GetMapping("/{nickname}")
     @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
@@ -74,24 +68,6 @@ public class UserController {
             @RequestBody @Valid UserUpdateRequestDto requestDto
     ) {
         return userService.updateMyProfile(requestDto);
-    }
-
-    @PatchMapping("/me/password")
-    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
-    @Operation(
-            summary = "Change my password",
-            description = "Change password and revoke all refresh token sessions"
-    )
-    public ResponseEntity<Void> updatePassword(
-            @RequestBody @Valid ChangePasswordRequestDto requestDto
-    ) {
-        userService.updatePassword(requestDto);
-
-        ResponseCookie cookie = refreshTokenCookieService.deleteCookie();
-
-        return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .build();
     }
 
     @PostMapping("/me/avatar")
