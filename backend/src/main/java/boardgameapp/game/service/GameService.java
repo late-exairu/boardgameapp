@@ -4,6 +4,7 @@ import boardgameapp.game.dto.GameRequestDto;
 import boardgameapp.game.dto.GameResponseDto;
 import boardgameapp.game.model.Game;
 import boardgameapp.user.model.User;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,4 +20,5 @@ public interface GameService {
 
     Game createPrivateGame(GameRequestDto requestDto, MultipartFile file, User user);
 
+    Resource getGameImage(Long gameId);
 }

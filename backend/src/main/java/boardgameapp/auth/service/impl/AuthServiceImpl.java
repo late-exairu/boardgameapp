@@ -6,6 +6,7 @@ import boardgameapp.auth.service.AuthService;
 import boardgameapp.auth.service.AuthenticationResult;
 import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.EntityNotFoundException;
+import boardgameapp.common.exception.ErrorCode;
 import boardgameapp.common.exception.RegistrationException;
 import boardgameapp.security.AuthenticationService;
 import boardgameapp.user.dto.UserResponseDto;
@@ -37,16 +38,19 @@ public class AuthServiceImpl implements AuthService {
     public UserResponseDto register(UserRegistrationRequestDto requestDto) {
         if (userRepository.existsUserByEmail(requestDto.getEmail())) {
             throw new RegistrationException(
+                    ErrorCode.EMAIL_TAKEN,
                     "User with this email already exists"
             );
         }
         if (userRepository.existsUserByNickname(requestDto.getNickname())) {
             throw new RegistrationException(
+                    ErrorCode.NICKNAME_TAKEN,
                     "User with this nickname already exists"
             );
         }
         Role role = roleRepository.findByRoleName(RoleName.USER).orElseThrow(
                 () -> new EntityNotFoundException(
+                        ErrorCode.ROLE_NOT_FOUND,
                         "Can't find role User"
                 )
         );

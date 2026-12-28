@@ -8,8 +8,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -63,6 +65,19 @@ public class GameController {
             @ParameterObject Pageable pageable
     ) {
         return gameService.search(title, pageable);
+    }
+
+    @GetMapping(
+            value = "/{id}/image",
+            produces = MediaType.IMAGE_JPEG_VALUE
+    )
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @Operation(
+            summary = "Get game image",
+            description = "Returns the cover image of an accessible game"
+    )
+    public Resource getGameImage(@PathVariable Long id) {
+        return gameService.getGameImage(id);
     }
 
 }

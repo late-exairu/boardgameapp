@@ -2,6 +2,7 @@ package boardgameapp.user.service.impl;
 
 import boardgameapp.auth.service.RefreshTokenService;
 import boardgameapp.common.exception.EntityNotFoundException;
+import boardgameapp.common.exception.ErrorCode;
 import boardgameapp.common.exception.NicknameAlreadyExistsException;
 import boardgameapp.common.exception.PasswordChangeException;
 import boardgameapp.common.storage.FileStorageService;
@@ -44,6 +45,7 @@ public class UserServiceImpl implements UserService {
         return userMapper.toPublicProfileDto(
                 userRepository.findUserByNickname(nickname).orElseThrow(
                         () -> new EntityNotFoundException(
+                                ErrorCode.USER_NOT_FOUND,
                                 "Can't find user by nickname: " + nickname
                         )
                 )
@@ -82,6 +84,7 @@ public class UserServiceImpl implements UserService {
                 user.getPassword()
         )) {
             throw new PasswordChangeException(
+                    ErrorCode.INVALID_CURRENT_PASSWORD,
                     "Current password is incorrect"
             );
         }
@@ -91,6 +94,7 @@ public class UserServiceImpl implements UserService {
                 user.getPassword()
         )) {
             throw new PasswordChangeException(
+                    ErrorCode.PASSWORD_NOT_CHANGED,
                     "New password must be different from the current password"
             );
         }
@@ -125,6 +129,7 @@ public class UserServiceImpl implements UserService {
     public Resource getAvatar(String nickname) {
         User user = userRepository.findUserByNickname(nickname).orElseThrow(
                 () -> new EntityNotFoundException(
+                        ErrorCode.USER_NOT_FOUND,
                         "Can't find user by nickname: " + nickname
                 )
         );
@@ -142,6 +147,7 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
+                        ErrorCode.USER_NOT_FOUND,
                         "Can't find current user"
                 ));
     }

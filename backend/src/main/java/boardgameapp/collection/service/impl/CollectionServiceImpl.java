@@ -4,6 +4,7 @@ import boardgameapp.collection.model.UserGame;
 import boardgameapp.collection.repository.CollectionRepository;
 import boardgameapp.collection.service.CollectionService;
 import boardgameapp.common.exception.EntityNotFoundException;
+import boardgameapp.common.exception.ErrorCode;
 import boardgameapp.common.exception.GameAlreadyInCollectionException;
 import boardgameapp.game.dto.GameRequestDto;
 import boardgameapp.game.dto.GameResponseDto;
@@ -68,6 +69,7 @@ public class CollectionServiceImpl implements CollectionService {
         Long userId = userService.getCurrentUser().getId();
         UserGame userGame = collectionRepository.findByUserIdAndGameId(userId, gameId).orElseThrow(
                 () -> new EntityNotFoundException(
+                        ErrorCode.GAME_NOT_FOUND,
                         "Can't find game in your collection."
                 )
         );

@@ -8,4 +8,11 @@ public interface FileStorageService {
     Resource loadAvatar(Long userId);
 
     void deleteAvatar(Long userId);
+
+    void saveGameImage(Long gameId, byte[] image);
+
+    Resource loadGameImage(Long gameId);
+
+    void deleteGameImage(Long gameId);
+
 }

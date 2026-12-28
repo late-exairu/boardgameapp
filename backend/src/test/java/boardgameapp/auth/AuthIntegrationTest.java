@@ -102,7 +102,10 @@ class AuthIntegrationTest {
         request.setPassword(password);
         mvc.perform(postWithCsrf("/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").isNotEmpty());
         assertThat(users.count()).isZero();
     }
 
@@ -121,7 +124,8 @@ class AuthIntegrationTest {
                 .andExpect(content().string(EMAIL));
         mvc.perform(get(PROFILE))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.errors")
+                .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"))
+                .andExpect(jsonPath("$.message")
                         .value("Authentication is required"));
     }
 
@@ -131,6 +135,40 @@ class AuthIntegrationTest {
         auth.register(registration());
         assertThatThrownBy(() -> auth.login(login(email, password)))
                 .isInstanceOf(BadCredentialsException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"player@example.com,anotherplayer,EMAIL_TAKEN",
+            "other@example.com,player,NICKNAME_TAKEN"})
+    void registrationConflictReturnsErrorCode(String email, String nickname, String code)
+            throws Exception {
+        auth.register(registration());
+        UserRegistrationRequestDto duplicate = registration();
+        duplicate.setEmail(email);
+        duplicate.setNickname(nickname);
+
+        mvc.perform(postWithCsrf("/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(duplicate)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.timestamp").exists())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.code").value(code))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void invalidTokenReturnsErrorCode() throws Exception {
+        mvc.perform(get(PROFILE).header("Authorization", "Bearer invalid"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+    }
+
+    @Test
+    void invalidLoginReturnsErrorCode() throws Exception {
+        mvc.perform(postWithCsrf("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(login(EMAIL, PASSWORD))))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
     }
 
     @Test
@@ -149,7 +187,8 @@ class AuthIntegrationTest {
                         .cookie(csrfCookie())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(registration())))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
         assertThat(users.findUserByEmail(EMAIL)).isEmpty();
     }
 
