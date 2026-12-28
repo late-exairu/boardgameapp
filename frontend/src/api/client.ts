@@ -65,6 +65,11 @@ export function getBaseUrl(): string {
   return raw.replace(/\/+$/, '');
 }
 
+/** Backend image URLs may be relative ("/users/x/avatar"): those go through the API base URL. */
+export function resolveApiUrl(url: string): string {
+  return url.startsWith('/') && !url.startsWith('//') ? `${getBaseUrl()}${url}` : url;
+}
+
 export function buildUrl(path: string, query?: QueryParams): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   let url = `${getBaseUrl()}${normalizedPath}`;
@@ -174,29 +179,55 @@ async function getCsrfToken(): Promise<string | null> {
 
 // --- Access token refresh (refresh token lives in an HttpOnly cookie the browser sends itself) ---
 
-let refreshRequest: Promise<string> | null = null;
-let sessionEndedHandler: (() => void) | null = null;
+const sessionEndedListeners = new Set<() => void>();
 
-/** Called once the session can't be renewed (refresh returned 401): the app sends the user to log in. */
-export function setSessionEndedHandler(handler: (() => void) | null): void {
-  sessionEndedHandler = handler;
+/** Called once the session can't be renewed (refresh returned 401). Returns an unsubscribe function. */
+export function onSessionEnded(listener: () => void): () => void {
+  sessionEndedListeners.add(listener);
+  return () => sessionEndedListeners.delete(listener);
 }
 
 function endSession(): void {
   tokenStorage.clear();
-  sessionEndedHandler?.();
+  sessionEndedListeners.forEach((listener) => listener());
 }
 
+/** Fires when another tab logs in, refreshes or logs out (the `storage` event never fires in the same tab). */
+export function onTokenChangedInOtherTab(listener: (token: string | null) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handle = (event: StorageEvent) => {
+    if (event.key === TOKEN_KEY || event.key === null) listener(tokenStorage.get());
+  };
+  window.addEventListener('storage', handle);
+  return () => window.removeEventListener('storage', handle);
+}
+
+const REFRESH_LOCK = 'turnmemo:token-refresh';
+
+/** Runs `task` while holding a lock shared by all tabs of this origin (Web Locks API, if available). */
+async function withCrossTabLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  return locks ? await locks.request(REFRESH_LOCK, task) : task();
+}
+
+let refreshRequest: Promise<string> | null = null;
+
 /**
- * POST /auth/refresh without Bearer and body. Concurrent callers share one request: the backend
- * rotates the refresh token, so a second parallel refresh would use an already revoked token.
+ * POST /auth/refresh without Bearer and body.
+ * The backend rotates the refresh token and treats reuse of an old one as theft (it revokes every
+ * session of that login). So refreshes must never overlap: calls in this tab share one request,
+ * and tabs take turns through a cross-tab lock. A tab that waited for the lock first checks whether
+ * another tab has already stored a new token (localStorage is shared) and then skips its own refresh.
  */
-export function refreshAccessToken(): Promise<string> {
-  refreshRequest ??= send<{ token: string }>('POST', '/auth/refresh', { auth: false })
-    .then(({ token }) => {
-      tokenStorage.set(token);
-      return token;
-    })
+export function refreshAccessToken(staleToken: string | null = tokenStorage.get()): Promise<string> {
+  refreshRequest ??= withCrossTabLock(async () => {
+    const current = tokenStorage.get();
+    if (current && current !== staleToken) return current;
+
+    const { token } = await send<{ token: string }>('POST', '/auth/refresh', { auth: false });
+    tokenStorage.set(token);
+    return token;
+  })
     .catch((error: unknown) => {
       if (error instanceof ApiError && error.status === 401) endSession();
       throw error;
@@ -223,10 +254,10 @@ export async function request<T = unknown>(
     const canRefresh = options.auth !== false && error instanceof ApiError && error.status === 401;
     if (!canRefresh) throw error;
 
-    // Another request may have refreshed the token while this one was in flight.
+    // Another request (or tab) may have refreshed the token while this one was in flight.
     if (tokenStorage.get() === tokenUsed) {
       try {
-        await refreshAccessToken();
+        await refreshAccessToken(tokenUsed);
       } catch {
         throw error;
       }

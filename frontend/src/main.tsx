@@ -1,22 +1,22 @@
 import '@fontsource-variable/inter';
 import './styles/global.css';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
-import { setSessionEndedHandler } from './api/client';
-import { paths } from './app/paths';
+import { queryClient } from './app/queryClient';
 import { router } from './app/router';
-
-// The refresh token expired or was revoked: the API client already cleared the token.
-setSessionEndedHandler(() => {
-  void router.navigate(paths.login, { replace: true });
-});
+import { AuthProvider } from './features/auth/AuthProvider';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element #root not found in index.html');
 
 createRoot(rootElement).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
   </StrictMode>,
 );

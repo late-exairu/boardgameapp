@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, apiClient, buildUrl, setSessionEndedHandler, tokenStorage } from './client';
+import { ApiError, apiClient, buildUrl, onSessionEnded, refreshAccessToken, resolveApiUrl, tokenStorage } from './client';
+
+const unsubscribers: Array<() => void> = [];
+function listenSessionEnded() {
+  const listener = vi.fn();
+  unsubscribers.push(onSessionEnded(listener));
+  return listener;
+}
 
 const fetchMock = vi.fn<typeof fetch>();
 let cookies = '';
@@ -44,7 +51,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  setSessionEndedHandler(null);
+  unsubscribers.splice(0).forEach((unsubscribe) => unsubscribe());
   fetchMock.mockReset();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -298,19 +305,17 @@ describe('token refresh', () => {
   });
 
   it('ends the session when refresh also returns 401', async () => {
-    const onSessionEnded = vi.fn();
-    setSessionEndedHandler(onSessionEnded);
+    const sessionEnded = listenSessionEnded();
     tokenStorage.set('old');
     fetchMock.mockImplementation(async () => jsonResponse({ errors: 'Authentication is required' }, { status: 401 }));
 
     await expect(apiClient.get('/private')).rejects.toMatchObject({ status: 401, url: 'http://api.test/private' });
     expect(tokenStorage.get()).toBeNull();
-    expect(onSessionEnded).toHaveBeenCalledTimes(1);
+    expect(sessionEnded).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the session when refresh fails for another reason (e.g. offline)', async () => {
-    const onSessionEnded = vi.fn();
-    setSessionEndedHandler(onSessionEnded);
+    const sessionEnded = listenSessionEnded();
     tokenStorage.set('old');
     fetchMock.mockImplementation(async (url) => {
       if (String(url).endsWith('/auth/refresh')) throw new TypeError('Failed to fetch');
@@ -319,7 +324,7 @@ describe('token refresh', () => {
 
     await expect(apiClient.get('/private')).rejects.toMatchObject({ status: 401 });
     expect(tokenStorage.get()).toBe('old');
-    expect(onSessionEnded).not.toHaveBeenCalled();
+    expect(sessionEnded).not.toHaveBeenCalled();
   });
 
   it('does not refresh for auth: false requests (wrong password on login)', async () => {
@@ -327,5 +332,65 @@ describe('token refresh', () => {
 
     await expect(apiClient.post('/auth/login', {}, { auth: false })).rejects.toMatchObject({ status: 401 });
     expect(refreshCalls()).toHaveLength(0);
+  });
+});
+
+describe('cross-tab refresh', () => {
+  // Minimal Web Locks API: one holder at a time, the rest wait in a queue — like the browser.
+  function installLocks() {
+    let tail = Promise.resolve();
+    const request = vi.fn((_name: string, task: () => Promise<unknown>) => {
+      const run = tail.then(task);
+      tail = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      return run;
+    });
+    vi.stubGlobal('navigator', { locks: { request } });
+    return request;
+  }
+
+  it('refreshes while holding the shared lock', async () => {
+    const request = installLocks();
+    tokenStorage.set('old');
+    fetchMock.mockImplementation(async () => jsonResponse({ token: 'new' }));
+
+    await expect(refreshAccessToken('old')).resolves.toBe('new');
+    expect(request).toHaveBeenCalledWith('turnmemo:token-refresh', expect.any(Function));
+  });
+
+  it('skips its own refresh when another tab already stored a new token', async () => {
+    installLocks();
+    // Another tab refreshed while this one waited for the lock: localStorage already has "new".
+    tokenStorage.set('new-from-other-tab');
+
+    await expect(refreshAccessToken('old')).resolves.toBe('new-from-other-tab');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('a request that failed with the old token retries with the token another tab stored', async () => {
+    installLocks();
+    tokenStorage.set('old');
+    fetchMock.mockImplementation(async (url, init) => {
+      if (String(url).endsWith('/auth/refresh')) throw new Error('must not refresh');
+      const auth = new Headers(init?.headers).get('Authorization');
+      if (auth === 'Bearer old') {
+        tokenStorage.set('new-from-other-tab'); // the other tab finished meanwhile
+        return jsonResponse({}, { status: 401 });
+      }
+      return jsonResponse({ ok: true });
+    });
+
+    await expect(apiClient.get('/private')).resolves.toEqual({ ok: true });
+    expect(lastCall().headers.get('Authorization')).toBe('Bearer new-from-other-tab');
+  });
+});
+
+describe('resolveApiUrl', () => {
+  it('prefixes backend-relative paths with the API base URL only', () => {
+    expect(resolveApiUrl('/users/alex/avatar')).toBe('http://api.test/users/alex/avatar');
+    expect(resolveApiUrl('https://cdn.example.com/a.jpg')).toBe('https://cdn.example.com/a.jpg');
+    expect(resolveApiUrl('//cdn.example.com/a.jpg')).toBe('//cdn.example.com/a.jpg');
   });
 });

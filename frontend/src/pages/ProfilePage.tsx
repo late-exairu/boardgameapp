@@ -1,28 +1,31 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import { authApi } from '../api/auth';
-import { paths } from '../app/paths';
 import { Button } from '../components/ui/Button';
+import { useAuth } from '../features/auth/authContext';
 import { t } from '../web/i18n';
 import { PlaceholderPage } from './PlaceholderPage';
 
-// No profile design yet; only a way to log out so the auth flow can be tested end to end.
+// No profile design yet: shows who is logged in (GET /users/me) and lets the user log out.
 export function ProfilePage() {
-  const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogOut() {
     setLoggingOut(true);
     try {
-      await authApi.logout();
+      await logout();
     } catch {
-      // The local session is cleared anyway; the server session expires on its own.
+      // The session is forgotten locally anyway; the guard sends the user to the welcome screen.
     }
-    navigate(paths.welcome, { replace: true });
   }
 
   return (
     <PlaceholderPage titleKey="pages.profile.title">
+      {user && (
+        <p className="t-body">
+          <span className="t-body-l-strong">{user.nickname}</span>
+          <span className="muted"> · {user.email}</span>
+        </p>
+      )}
       <Button variant="secondary" onClick={handleLogOut} loading={loggingOut}>
         {t('pages.profile.logOut')}
       </Button>

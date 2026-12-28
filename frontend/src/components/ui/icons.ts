@@ -3,6 +3,7 @@ import addInButton from '../../assets/icons/add-in-button.svg';
 import addOnPrimary from '../../assets/icons/add-on-primary.svg';
 import alert from '../../assets/icons/alert.svg';
 import arrowLeft from '../../assets/icons/arrow-left.svg';
+import chevronDown from '../../assets/icons/chevron-down.svg';
 import close from '../../assets/icons/close.svg';
 import eyeOff from '../../assets/icons/eye-off.svg';
 import eyeOnOutline from '../../assets/icons/eye-on-outline.svg';
@@ -14,7 +15,10 @@ import navCollection from '../../assets/icons/nav-collection.svg';
 import navHome from '../../assets/icons/nav-home.svg';
 import navProfile from '../../assets/icons/nav-profile.svg';
 import navSessions from '../../assets/icons/nav-sessions.svg';
+import people from '../../assets/icons/people.svg';
+import search from '../../assets/icons/search.svg';
 import success from '../../assets/icons/success.svg';
+import timeSmall from '../../assets/icons/time-small.svg';
 import time from '../../assets/icons/time.svg';
 
 /**
@@ -40,6 +44,10 @@ export const icons = {
   addOnPrimary: full(addOnPrimary),
   alert: full(alert),
   arrowLeft: full(arrowLeft),
+  chevronDown: full(chevronDown),
+  search: full(search),
+  people: full(people, 16),
+  timeSmall: { size: 16, parts: [{ src: timeSmall, inset: '12.5%', bleed: '-6.25%' }] },
   close: full(close),
   loading: full(loading),
   eyeOff: { size: 24, parts: [{ src: eyeOff, inset: '14.58% 10.42%', bleed: '-4.41% -3.95%' }] },

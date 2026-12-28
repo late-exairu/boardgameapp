@@ -35,9 +35,9 @@ describe('validateEmail', () => {
 });
 
 describe('passwords', () => {
-  it('new password: 8–30 characters', () => {
-    expect(validateNewPassword('1234')).toBe('auth.errors.passwordTooShort');
-    expect(validateNewPassword('12345678')).toBeUndefined();
+  it('new password: 6–30 characters, as on the backend', () => {
+    expect(validateNewPassword('12345')).toBe('auth.errors.passwordTooShort');
+    expect(validateNewPassword('123456')).toBeUndefined();
     expect(validateNewPassword('x'.repeat(31))).toBe('auth.errors.passwordTooLong');
   });
 

@@ -7,6 +7,7 @@ import { Banner } from '../../components/ui/Banner';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { StatusMessage } from '../../components/ui/StatusMessage';
 import { TextField } from '../../components/ui/TextField';
+import { useAuth } from '../../features/auth/authContext';
 import { parseResetToken } from '../../features/auth/resetLink';
 import { mapResetPasswordError } from '../../features/auth/serverErrors';
 import { validateNewPassword } from '../../features/auth/validation';
@@ -37,6 +38,7 @@ interface SetNewPasswordFormProps {
 
 function SetNewPasswordForm({ token, onExpired }: SetNewPasswordFormProps) {
   const navigate = useNavigate();
+  const { clearSession } = useAuth();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<TranslationKey>();
   const [genericError, setGenericError] = useState(false);
@@ -53,6 +55,8 @@ function SetNewPasswordForm({ token, onExpired }: SetNewPasswordFormProps) {
     setSubmitting(true);
     try {
       await authApi.resetPassword({ token, newPassword: password });
+      // The backend ended every session of this user, so this tab must forget its own too.
+      clearSession();
       navigate(paths.resetPasswordDone, { replace: true });
     } catch (submitError) {
       setSubmitting(false);

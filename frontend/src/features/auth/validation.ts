@@ -5,11 +5,11 @@ export type FieldErrors<Field extends string> = Partial<Record<Field, Translatio
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NICKNAME_PATTERN = /^[A-Za-z0-9_]+$/;
 
-// Nickname length and the password max come from the backend; password min 8 comes from the design
-// (backend accepts 6+, so 8 is the stricter rule and always passes).
+// Limits must equal the backend's (@Size on the DTOs). validation.contract.test.ts checks them
+// against src/api/openapi.json, so `npm run api:types` + `npm test` catch any drift.
 export const NICKNAME_MIN = 6;
 export const NICKNAME_MAX = 30;
-export const PASSWORD_MIN = 8;
+export const PASSWORD_MIN = 6;
 export const PASSWORD_MAX = 30;
 
 export function validateNickname(value: string): TranslationKey | undefined {
