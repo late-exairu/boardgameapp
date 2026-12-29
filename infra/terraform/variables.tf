@@ -32,6 +32,17 @@ variable "dockerhub_username" {
   }
 }
 
+variable "letsencrypt_email" {
+  description = "Email address used for Let's Encrypt certificate registration and expiry notices."
+  type        = string
+  default     = "lateexairu@gmail.com"
+
+  validation {
+    condition     = can(regex("^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$", var.letsencrypt_email))
+    error_message = "Set a valid email address for Let's Encrypt certificate registration."
+  }
+}
+
 variable "github_repository" {
   description = "GitHub owner/repository allowed to use the deployment identity."
   type        = string

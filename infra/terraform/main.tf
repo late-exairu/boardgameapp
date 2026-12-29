@@ -100,6 +100,7 @@ resource "azurerm_public_ip" "app" {
   resource_group_name = azurerm_resource_group.app.name
   allocation_method   = "Static"
   sku                 = "Standard"
+  domain_name_label   = "turnmemo"
 }
 
 resource "azurerm_network_interface" "app" {
@@ -133,6 +134,8 @@ resource "azurerm_linux_virtual_machine" "app" {
     admin_username     = var.admin_username
     dockerhub_username = var.dockerhub_username
     github_repository  = var.github_repository
+    letsencrypt_email  = var.letsencrypt_email
+    domain_name        = azurerm_public_ip.app.fqdn
   }))
 
   admin_ssh_key {
