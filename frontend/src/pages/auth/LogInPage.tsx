@@ -1,12 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { authApi } from '../../api/auth';
 import { afterAuthPath, paths } from '../../app/paths';
 import { AuthPrompt, AuthScreen } from '../../components/auth/AuthScreen';
 import { Banner } from '../../components/ui/Banner';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
 import { TextLink } from '../../components/ui/TextLink';
+import { useAuth } from '../../features/auth/authContext';
 import { focusFirstInvalid } from '../../features/auth/focusFirstInvalid';
 import { isInvalidCredentials } from '../../features/auth/serverErrors';
 import {
@@ -24,6 +24,7 @@ type FormBanner = 'invalidCredentials' | 'generic' | null;
 /** 1.4 Log in, 1.5 Log in — wrong credentials */
 export function LogInPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<LogInValues>({ email: '', password: '' });
   const [errors, setErrors] = useState<FieldErrors<keyof LogInValues>>({});
@@ -48,7 +49,7 @@ export function LogInPage() {
 
     setSubmitting(true);
     try {
-      await authApi.login({ email: values.email.trim(), password: values.password });
+      await login({ email: values.email.trim(), password: values.password });
       navigate(afterAuthPath, { replace: true });
     } catch (error) {
       setBanner(isInvalidCredentials(error) ? 'invalidCredentials' : 'generic');

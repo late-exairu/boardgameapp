@@ -12,6 +12,7 @@ import { mapResetPasswordError } from '../../features/auth/serverErrors';
 import { validateNewPassword } from '../../features/auth/validation';
 import { t, type TranslationKey } from '../../web/i18n';
 import styles from './auth.module.css';
+import type { PasswordUpdatedState } from './PasswordUpdatedPage';
 
 /**
  * Opened from the reset email: /reset-password#token=…
@@ -53,7 +54,8 @@ function SetNewPasswordForm({ token, onExpired }: SetNewPasswordFormProps) {
     setSubmitting(true);
     try {
       await authApi.resetPassword({ token, newPassword: password });
-      navigate(paths.resetPasswordDone, { replace: true });
+      // The backend ended every session; "Password updated" forgets this tab's one too.
+      navigate(paths.resetPasswordDone, { replace: true, state: { endSession: true } satisfies PasswordUpdatedState });
     } catch (submitError) {
       setSubmitting(false);
       const result = mapResetPasswordError(submitError);

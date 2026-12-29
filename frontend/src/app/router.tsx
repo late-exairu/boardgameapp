@@ -9,7 +9,9 @@ import { WelcomePage } from '../pages/auth/WelcomePage';
 import { CollectionPage } from '../pages/collection/CollectionPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
-import { ProfilePage } from '../pages/ProfilePage';
+import { ChangePasswordPage } from '../pages/profile/ChangePasswordPage';
+import { EditProfilePage } from '../pages/profile/EditProfilePage';
+import { ProfilePage } from '../pages/profile/ProfilePage';
 import { AppLayout } from './AppLayout';
 import { AuthLayout } from './AuthLayout';
 import { GuestOnly, RequireAuth } from './guards';
@@ -50,6 +52,14 @@ export const router = createBrowserRouter([
           { path: paths.logSession, element: <PlaceholderPage titleKey="pages.logSession.title" /> },
           { path: paths.statistics, element: <PlaceholderPage titleKey="pages.statistics.title" /> },
           { path: paths.profile, element: <ProfilePage /> },
+        ],
+      },
+      // Full-screen forms without the tab bar (design 5.2–5.4).
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: paths.profileEdit, element: <EditProfilePage /> },
+          { path: paths.profilePassword, element: <ChangePasswordPage /> },
         ],
       },
     ],

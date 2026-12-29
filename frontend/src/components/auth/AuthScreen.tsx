@@ -9,15 +9,20 @@ interface AuthScreenProps {
   backTo?: To;
   /** Pinned to the bottom of the screen: a "log in / sign up" prompt or the action buttons. */
   footer?: ReactNode;
-  /** "message": centered status screens — no gap under the back button, as in the design. */
-  variant?: 'form' | 'message';
+  /**
+   * "message": centered status screens — no gap under the back button.
+   * "page": in-app screens like Edit profile — 16px top padding and gap (Figma 5.2–5.4).
+   */
+  variant?: 'form' | 'message' | 'page';
   children: ReactNode;
 }
 
+const variantClass = { form: '', message: styles.messageBody, page: styles.pageBody } as const;
+
 export function AuthScreen({ backTo, footer, variant = 'form', children }: AuthScreenProps) {
   return (
-    <div className={styles.screen}>
-      <div className={`${styles.body} ${variant === 'message' ? styles.messageBody : ''}`}>
+    <div className={`${styles.screen} ${variant === 'page' ? styles.pageScreen : ''}`}>
+      <div className={`${styles.body} ${variantClass[variant]}`}>
         {backTo !== undefined && (
           <div className={styles.header}>
             <IconButtonLink to={backTo} icon="arrowLeft" label={t('common.back')} />

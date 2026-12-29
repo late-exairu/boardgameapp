@@ -1,8 +1,6 @@
 # Azure VM deployment
 
-This Terraform configuration creates an Ubuntu VM, a static public IP, an NSG, and a GitHub Actions OIDC identity. On first boot it installs Docker Compose and Nginx, generates application secrets on the VM, and pulls the `latest` images from Docker Hub. The database and avatar files remain in Compose volumes on the VM's OS disk.
-
-The initial setup is HTTP-only for temporary testing. It sets `REFRESH_COOKIE_SECURE=false`; do not use real accounts or sensitive data until HTTPS is configured and that setting is changed to `true`.
+This Terraform configuration creates an Ubuntu VM, a static public IP, an NSG, and a GitHub Actions OIDC identity. On first boot it installs Docker Compose, Nginx, and Certbot, requests a Let's Encrypt certificate for the Azure public IP's DNS name, enables HTTPS with HTTP-to-HTTPS redirection, generates application secrets on the VM, and pulls the `latest` images from Docker Hub. The application uses secure refresh-token cookies. The database and avatar files remain in Compose volumes on the VM's OS disk.
 
 ## Requirements
 
@@ -47,7 +45,7 @@ Terraform reads `terraform.tfvars` automatically for `plan`, `apply`, and `destr
 
 The default region is `denmarkeast` and VM size is `Standard_B2s_v2`. The example file includes the other configurable values too. The Azure identity used by Terraform must be allowed to create the network and VM resources, a user-assigned identity, a custom role, and a role assignment.
 
-Terraform reports the app URL, SSH command, and identifiers for the GitHub Actions identity. First boot pulls and starts the published images. Wait for cloud-init to finish:
+Terraform reports the HTTPS app URL, SSH command, and identifiers for the GitHub Actions identity. The app URL uses the Azure DNS name created for the static public IP. Certificate issuance requires that DNS name to resolve to the VM and inbound ports 80 and 443 to be reachable. First boot obtains the certificate and starts the app; Certbot's Snap installation manages automatic renewal. Wait for cloud-init to finish:
 
 ```sh
 ssh azureuser@<public-ip> 'sudo cloud-init status --wait'
@@ -84,14 +82,9 @@ ssh azureuser@<public-ip> 'sudo /usr/local/sbin/boardgameapp-deploy <commit-sha>
 
 The script pulls both images before restarting the services and records the deployed SHA in `.env`. The GitHub workflow invokes the same script automatically with the just-published commit SHA.
 
-## Before production use
+## Existing VMs and production data
 
-Point a domain's DNS A record at the VM, configure a TLS reverse proxy, and change `REFRESH_COOKIE_SECURE=true` in `/opt/boardgameapp/.env`. Recreate the backend after changing the setting:
-
-```sh
-cd /opt/boardgameapp
-sudo docker compose -f compose.prod.yaml up -d backend
-```
+The cloud-init configuration runs only when a VM is created. Azure may require replacing the VM to apply changes to its custom data; replacing it removes the database and avatar volumes on its OS disk. Back up or migrate that data before applying a plan that replaces the VM. For an existing VM, install and configure Certbot separately rather than recreating the VM just to apply this bootstrap configuration.
 
 Plan off-VM database and avatar backups. The current volumes are on the VM disk and are not an independent backup. `terraform destroy` removes the Azure resources and their VM data.
 

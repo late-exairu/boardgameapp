@@ -6,6 +6,7 @@ import { AuthPrompt, AuthScreen } from '../../components/auth/AuthScreen';
 import { Banner } from '../../components/ui/Banner';
 import { Button } from '../../components/ui/Button';
 import { TextField } from '../../components/ui/TextField';
+import { useAuth } from '../../features/auth/authContext';
 import { mapSignUpError } from '../../features/auth/serverErrors';
 import {
   hasErrors,
@@ -21,6 +22,7 @@ import styles from './auth.module.css';
 /** 1.2 Sign up, 1.3 Sign up — validation errors */
 export function SignUpPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<SignUpValues>({ nickname: '', email: '', password: '' });
   const [errors, setErrors] = useState<FieldErrors<keyof SignUpValues>>({});
@@ -60,7 +62,7 @@ export function SignUpPage() {
     }
 
     try {
-      await authApi.login(credentials);
+      await login(credentials);
       navigate(afterAuthPath, { replace: true });
     } catch {
       // The account exists now; let the user log in manually.

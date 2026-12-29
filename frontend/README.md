@@ -18,6 +18,7 @@ npm run dev            # http://localhost:5173
 | `npm run typecheck` | TypeScript only               |
 | `npm run lint`      | ESLint                        |
 | `npm test`          | Vitest unit tests             |
+| `npm run api:types` | Regenerate API types from the running backend (see below) |
 
 ## Environment
 
@@ -37,19 +38,42 @@ from the same origin).
 
 ```
 src/
-  api/          client.ts (fetch wrapper, ApiError, token storage), types.ts (DTOs),
-                auth.ts, games.ts — one module per backend area
-  app/          router.tsx, paths.ts, guards.tsx (RequireAuth / GuestOnly),
+  api/          client.ts (fetch wrapper, ApiError, token, CSRF, refresh), types.ts (DTO aliases),
+                openapi.json + schema.d.ts (generated), queryKeys.ts,
+                auth.ts, users.ts, games.ts, collections.ts — one module per backend area
+  app/          router.tsx, paths.ts, guards.tsx (RequireAuth / GuestOnly), queryClient.ts,
                 AuthLayout (auth screens), AppLayout + TabBar (logged-in shell)
   assets/icons/ SVG icons exported from the Figma file
-  components/   ui/ — Button, TextField, Banner, Icon, StatusMessage…; auth/ — AuthScreen
-  features/     non-UI logic: auth form validation, backend error mapping
-  pages/        route pages: auth/ (design screens 1.1–1.10), collection/ (2.1), placeholders
+  components/   ui/ — Button, TextField, SearchField, Banner, Icon, StatusMessage…; auth/ — AuthScreen
+  features/     auth/ — AuthProvider + useAuth, validation, backend error mapping;
+                collection/, games/, profile/ — TanStack Query hooks and helpers, GameCard
+  pages/        route pages: auth/ (1.1–1.10), collection/ (2.1–2.2), profile/ (5.1–5.5), placeholders
   styles/       global.css — design tokens (CSS variables) and text styles (.t-h1, .t-body…)
   web/i18n/     all UI texts (en.ts is active) — do not hardcode strings in components
 ```
 
 Styling: CSS Modules per component + tokens from `styles/global.css`. Design: Figma file "TurnMemo".
+
+## API types (OpenAPI)
+
+DTO types are generated from the backend's springdoc spec — don't write them by hand:
+
+```bash
+docker compose --profile dev up -d   # backend on :8080
+npm run api:types                     # → src/api/openapi.json + src/api/schema.d.ts (commit both)
+npm test                              # validation.contract.test.ts fails if form limits drifted
+```
+
+`src/api/types.ts` gives the generated schemas short names. Set `OPENAPI_URL` to use another backend.
+
+## Server state and auth
+
+- **TanStack Query** holds all server data. Hooks live next to their feature
+  (`features/collection/queries.ts`, `features/games/queries.ts`); keys come from `api/queryKeys.ts`.
+  Mutations invalidate the affected queries.
+- **AuthProvider** (`features/auth/`) is the single source of truth for "who is logged in": `useAuth()`
+  gives `status` (`loading` | `authenticated` | `guest`), `user` (from `GET /users/me`), `login`,
+  `logout`, `logoutAll`. Guards and pages use it, never the token directly. Logging out clears the query cache.
 
 ## API client
 
@@ -73,7 +97,11 @@ Auth flow (handled inside `client.ts`, pages don't need to care):
   cookie is missing, the client first calls `GET /auth/csrf`.
 - **Refresh:** a 401 on a request with `auth` triggers `POST /auth/refresh` (refresh token = HttpOnly
   cookie) and one retry. Parallel 401s share a single refresh. If refresh returns 401, the token is
-  cleared and the app redirects to `/login` (`setSessionEndedHandler` in `main.tsx`).
+  cleared, `onSessionEnded` listeners fire and the guards send the user to `/login`.
+- **Several tabs:** the backend revokes the whole session if a rotated refresh token is reused, so
+  refreshes must never overlap. Tabs take turns through a Web Lock (`navigator.locks`); a tab that
+  waited checks whether another tab already stored a new token and then skips its own refresh.
+  Login/logout in one tab reaches the others through the `storage` event.
 - **Logout:** `authApi.logout()` → `POST /auth/logout`; `authApi.logoutAll()` → `POST /auth/logout-all`.
 - **Password reset:** `authApi.forgotPassword()` → `POST /auth/forgot-password` (always 202); the email
   links to `/reset-password#token=…`; `authApi.resetPassword()` → `POST /auth/reset-password`, then the
