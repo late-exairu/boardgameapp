@@ -6,4 +6,6 @@ public interface ImageProcessingService {
 
     byte[] processAvatar(MultipartFile file);
 
+    byte[] processGameImage(MultipartFile file);
+
 }

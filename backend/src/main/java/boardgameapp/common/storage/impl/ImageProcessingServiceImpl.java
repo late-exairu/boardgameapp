@@ -20,40 +20,43 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ImageProcessingServiceImpl implements ImageProcessingService {
+    @Value("${app.image.max-pixels}")
+    private long maxPixels;
+    @Value("${app.image.format}")
+    private String imageFormat;
     @Value("${app.avatar.size}")
     private int avatarSize;
     @Value("${app.avatar.quality}")
     private double avatarQuality;
-    @Value("${app.avatar.max-pixels}")
-    private long maxPixels;
     @Value("${app.avatar.max-bytes}")
-    private long maxBytes;
-    @Value("${app.avatar.format}")
-    private String avatarFormat;
+    private long avatarMaxBytes;
+    @Value("${app.game.image.size}")
+    private int gameImageSize;
+    @Value("${app.game.image.quality}")
+    private double gameImageQuality;
+    @Value("${app.game.image.max-bytes}")
+    private long gameImageMaxBytes;
 
     @Override
     public byte[] processAvatar(MultipartFile file) {
-        validateFile(file);
-        try (InputStream input = file.getInputStream();
-                ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+        return processImage(
+                file,
+                avatarSize,
+                avatarQuality,
+                avatarMaxBytes,
+                true
+        );
+    }
 
-            BufferedImage image = readImage(input);
-            Thumbnails.of(image)
-                    .size(avatarSize, avatarSize)
-                    .crop(Positions.CENTER)
-                    .outputFormat(avatarFormat)
-                    .outputQuality(avatarQuality)
-                    .toOutputStream(output);
-
-            if (output.size() > maxBytes) {
-                throw new InvalidImageException(
-                        "Processed image is too large"
-                );
-            }
-            return output.toByteArray();
-        } catch (IOException e) {
-            throw new InvalidImageException("Unable to process image", e);
-        }
+    @Override
+    public byte[] processGameImage(MultipartFile file) {
+        return processImage(
+                file,
+                gameImageSize,
+                gameImageQuality,
+                gameImageMaxBytes,
+                false
+        );
     }
 
     private BufferedImage readImage(InputStream input) throws IOException {
@@ -104,6 +107,43 @@ public class ImageProcessingServiceImpl implements ImageProcessingService {
             throw new InvalidImageException(
                     "Image file can't be empty"
             );
+        }
+    }
+
+    private byte[] processImage(
+            MultipartFile file,
+            int size,
+            double quality,
+            long maxBytes,
+            boolean crop
+    ) {
+        validateFile(file);
+
+        try (InputStream input = file.getInputStream();
+                ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+
+            BufferedImage image = readImage(input);
+
+            Thumbnails.Builder<BufferedImage> builder = Thumbnails.of(image)
+                    .size(size, size)
+                    .outputFormat(imageFormat)
+                    .outputQuality(quality);
+
+            if (crop) {
+                builder.crop(Positions.CENTER);
+            }
+
+            builder.toOutputStream(output);
+
+            if (output.size() > maxBytes) {
+                throw new InvalidImageException(
+                        "Processed image is too large"
+                );
+            }
+
+            return output.toByteArray();
+        } catch (IOException e) {
+            throw new InvalidImageException("Unable to process image", e);
         }
     }
 }

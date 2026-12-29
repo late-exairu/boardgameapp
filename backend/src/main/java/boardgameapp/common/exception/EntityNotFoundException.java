@@ -1,7 +1,13 @@
 package boardgameapp.common.exception;
 
+import lombok.Getter;
+
+@Getter
 public class EntityNotFoundException extends RuntimeException {
-    public EntityNotFoundException(String message) {
+    private final ErrorCode code;
+
+    public EntityNotFoundException(ErrorCode code, String message) {
         super(message);
+        this.code = code;
     }
 }
