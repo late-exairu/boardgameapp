@@ -5,11 +5,11 @@ export type FieldErrors<Field extends string> = Partial<Record<Field, Translatio
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NICKNAME_PATTERN = /^[A-Za-z0-9_]+$/;
 
-// Nickname length and the password max come from the backend; password min 8 comes from the design
-// (backend accepts 6+, so 8 is the stricter rule and always passes).
+// Limits must equal the backend's (@Size on the DTOs). validation.contract.test.ts checks them
+// against src/api/openapi.json, so `npm run api:types` + `npm test` catch any drift.
 export const NICKNAME_MIN = 6;
 export const NICKNAME_MAX = 30;
-export const PASSWORD_MIN = 8;
+export const PASSWORD_MIN = 6;
 export const PASSWORD_MAX = 30;
 
 export function validateNickname(value: string): TranslationKey | undefined {
@@ -44,7 +44,7 @@ export interface SignUpValues {
 }
 
 export function validateSignUp(values: SignUpValues): FieldErrors<keyof SignUpValues> {
-  return withoutEmpty({
+  return collectErrors({
     nickname: validateNickname(values.nickname),
     email: validateEmail(values.email),
     password: validateNewPassword(values.password),
@@ -57,13 +57,14 @@ export interface LogInValues {
 }
 
 export function validateLogIn(values: LogInValues): FieldErrors<keyof LogInValues> {
-  return withoutEmpty({
+  return collectErrors({
     email: validateEmail(values.email),
     password: validateCurrentPassword(values.password),
   });
 }
 
-function withoutEmpty<Field extends string>(errors: Record<Field, TranslationKey | undefined>): FieldErrors<Field> {
+/** Keeps only the fields that have an error: `collectErrors({ a: undefined, b: 'x' })` → `{ b: 'x' }`. */
+export function collectErrors<Field extends string>(errors: Record<Field, TranslationKey | undefined>): FieldErrors<Field> {
   return Object.fromEntries(Object.entries(errors).filter(([, error]) => error)) as FieldErrors<Field>;
 }
 

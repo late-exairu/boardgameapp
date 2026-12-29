@@ -18,7 +18,6 @@ export const uk: Dictionary = {
     games: { title: 'Каталог ігор' },
     sessions: { title: 'Ігрові сесії' },
     statistics: { title: 'Статистика' },
-    profile: { title: 'Профіль' },
     notFound: {
       title: 'Сторінку не знайдено',
       backHome: 'На головну',

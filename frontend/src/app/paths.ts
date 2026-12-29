@@ -6,6 +6,8 @@ export const paths = {
   logSession: '/sessions/new',
   statistics: '/statistics',
   profile: '/profile',
+  profileEdit: '/profile/edit',
+  profilePassword: '/profile/password',
 
   welcome: '/welcome',
   register: '/register',

@@ -1,14 +1,18 @@
 import { Navigate, Outlet } from 'react-router';
-import { authApi } from '../api/auth';
+import { useAuth } from '../features/auth/authContext';
 import { afterAuthPath, paths } from './paths';
 
-// Auth state is just "is a JWT stored"; token expiry is not checked on the client yet.
-
 export function RequireAuth() {
-  return authApi.isAuthenticated() ? <Outlet /> : <Navigate to={paths.welcome} replace />;
+  const { status, sessionExpired } = useAuth();
+  if (status === 'loading') return null;
+  if (status === 'guest') return <Navigate to={sessionExpired ? paths.login : paths.welcome} replace />;
+  return <Outlet />;
 }
 
 /** Welcome / log in / sign up make no sense for a logged-in user. */
 export function GuestOnly() {
-  return authApi.isAuthenticated() ? <Navigate to={afterAuthPath} replace /> : <Outlet />;
+  const { status } = useAuth();
+  if (status === 'loading') return null;
+  if (status === 'authenticated') return <Navigate to={afterAuthPath} replace />;
+  return <Outlet />;
 }

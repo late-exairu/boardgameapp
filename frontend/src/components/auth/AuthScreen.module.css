@@ -17,6 +17,14 @@
   gap: 0;
 }
 
+.pageScreen {
+  padding-top: 16px;
+}
+
+.pageBody {
+  gap: 16px;
+}
+
 .header {
   display: flex;
   align-items: center;

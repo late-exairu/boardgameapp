@@ -14,12 +14,14 @@ type DeepPartialStrings<T> = { [K in keyof T]?: T[K] extends string ? string : D
 // English is the source language (texts come from the Figma design).
 const dictionary: typeof en = en;
 
-export function t(key: TranslationKey): string {
+/** `t('collection.count', { count: 6 })` fills `{count}` placeholders in the text. */
+export function t(key: TranslationKey, params?: Record<string, string | number>): string {
   const value = key
     .split('.')
     .reduce<unknown>(
       (node, part) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined),
       dictionary,
     );
-  return typeof value === 'string' ? value : key;
+  const text = typeof value === 'string' ? value : key;
+  return params ? text.replace(/\{(\w+)\}/g, (match, name: string) => String(params[name] ?? match)) : text;
 }
