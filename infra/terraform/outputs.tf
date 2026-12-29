@@ -4,8 +4,8 @@ output "public_ip_address" {
 }
 
 output "application_url" {
-  description = "Temporary HTTP URL. Configure TLS before real user accounts or data."
-  value       = "http://${azurerm_public_ip.app.ip_address}"
+  description = "HTTPS URL for the application."
+  value       = "https://${azurerm_public_ip.app.fqdn}"
 }
 
 output "ssh_command" {
