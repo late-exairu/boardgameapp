@@ -10,7 +10,9 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .fullWidth {
@@ -24,14 +26,23 @@
   color: var(--background);
 }
 
+.primary:active:not(:disabled) {
+  background: var(--primary-pressed);
+  border-color: var(--primary-pressed);
+}
+
 .secondary {
-  background: var(--background);
+  background: var(--surface);
   border-color: var(--border);
-  color: var(--primary);
+  color: var(--text);
+}
+
+.secondary:active:not(:disabled) {
+  background: var(--surface-muted);
 }
 
 .button:hover:not(:disabled) {
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .button:disabled {

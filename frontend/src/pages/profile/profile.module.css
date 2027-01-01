@@ -34,6 +34,15 @@
   flex-direction: column;
 }
 
+/* As in 5.1: every second row carries a top and a bottom divider, the others none. */
+.menu > :nth-child(odd) {
+  border-bottom: 0;
+}
+
+.menu > :nth-child(even) {
+  border-top: 1px solid var(--border);
+}
+
 /* 5.2 Edit profile, 5.3 Change password */
 .form {
   display: flex;

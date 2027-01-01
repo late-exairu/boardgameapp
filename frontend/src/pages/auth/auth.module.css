@@ -39,19 +39,23 @@
 }
 
 .inlineLink {
-  color: var(--primary);
+  color: var(--text);
   text-decoration: underline;
 }
 
 .strong {
-  color: var(--primary);
+  color: var(--text);
   font-weight: 600;
 }
 
 /* 1.1 Welcome */
 .hero {
-  /* The design centers the hero in the whole frame above the buttons, ignoring the top padding. */
+  /*
+   * Centered in the frame above the buttons (ignoring the top padding). The design's block sits
+   * 9.5px below the exact centre, hence the 19px top padding: logo top lands at 189px as in 1.1.
+   */
   margin-top: -24px;
+  padding-top: 19px;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -62,22 +66,9 @@
 }
 
 .logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 163px;
-  height: 99px;
-  padding: 10px;
-  border: 1px solid var(--muted);
-  border-radius: 15px;
-  background: var(--border-strong);
-}
-
-.heroText {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
+  display: block;
+  width: 198px;
+  height: 245px;
 }
 
 .heroTitle {

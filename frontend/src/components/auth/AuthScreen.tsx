@@ -25,7 +25,7 @@ export function AuthScreen({ backTo, footer, variant = 'form', children }: AuthS
       <div className={`${styles.body} ${variantClass[variant]}`}>
         {backTo !== undefined && (
           <div className={styles.header}>
-            <IconButtonLink to={backTo} icon="arrowLeft" label={t('common.back')} />
+            <IconButtonLink to={backTo} icon="arrowLeft" label={t('common.back')} align="start" />
           </div>
         )}
         {children}
@@ -51,7 +51,7 @@ export function AuthPrompt({ text, linkText, to }: AuthPromptProps) {
   );
 }
 
-/** Stack of full-width buttons at the bottom of message screens. */
-export function AuthActions({ children }: { children: ReactNode }) {
-  return <div className={styles.actions}>{children}</div>;
+/** Stack of full-width buttons at the bottom of message screens (16px apart; 12px on Welcome). */
+export function AuthActions({ children, tight = false }: { children: ReactNode; tight?: boolean }) {
+  return <div className={`${styles.actions} ${tight ? styles.actionsTight : ''}`}>{children}</div>;
 }

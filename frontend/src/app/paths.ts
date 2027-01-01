@@ -9,6 +9,7 @@ export const paths = {
   profileEdit: '/profile/edit',
   profilePassword: '/profile/password',
 
+  onboarding: '/onboarding',
   welcome: '/welcome',
   register: '/register',
   login: '/login',
@@ -22,3 +23,6 @@ export const paths = {
 
 /** Where the user lands after logging in or signing up (design screen 2.1). */
 export const afterAuthPath = paths.collection;
+
+/** Onboarding step URL, 1-based: /onboarding/1 … /onboarding/3 (design 1.0a–c). */
+export const onboardingStepPath = (step: number) => `${paths.onboarding}/${step}`;

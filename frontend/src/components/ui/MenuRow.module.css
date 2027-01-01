@@ -8,7 +8,7 @@
   border: 0;
   border-bottom: 1px solid var(--border);
   background: transparent;
-  color: var(--primary);
+  color: var(--text);
   text-align: left;
   text-decoration: none;
   cursor: pointer;

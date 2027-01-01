@@ -2,9 +2,16 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--primary);
   text-decoration: underline;
   text-decoration-thickness: 8%;
   text-underline-offset: 8%;
   white-space: nowrap;
+}
+
+.primary {
+  color: var(--primary);
+}
+
+.text {
+  color: var(--text);
 }

@@ -79,7 +79,6 @@ export function LogInPage() {
                 error={errors.email && t(errors.email)}
                 value={values.email}
                 onChange={(event) => setField('email', event.target.value)}
-                onClear={() => setField('email', '')}
                 type="email"
                 autoComplete="email"
                 inputMode="email"
@@ -94,7 +93,9 @@ export function LogInPage() {
                 autoComplete="current-password"
               />
             </div>
-            <TextLink to={paths.forgotPassword}>{t('auth.logIn.forgotPassword')}</TextLink>
+            <TextLink to={paths.forgotPassword} tone="text">
+              {t('auth.logIn.forgotPassword')}
+            </TextLink>
           </div>
         </div>
         <Button type="submit" loading={submitting}>

@@ -14,8 +14,8 @@ interface ConfirmDialogProps {
 }
 
 /**
- * Modal confirmation on the native <dialog>: focus trap, Esc to close and the backdrop come
- * from the browser.
+ * Confirmation bottom sheet (Figma 5.5) on the native modal <dialog>: focus trap, Esc and the
+ * backdrop come from the browser; a click on the backdrop cancels.
  */
 export function ConfirmDialog({ open, title, text, confirmLabel, cancelLabel, busy, onConfirm, onCancel }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -30,24 +30,31 @@ export function ConfirmDialog({ open, title, text, confirmLabel, cancelLabel, bu
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={styles.sheet}
       aria-labelledby="confirm-dialog-title"
       onCancel={(event) => {
         event.preventDefault(); // Esc: let React state close it
-        onCancel();
+        if (!busy) onCancel();
+      }}
+      onClick={(event) => {
+        // The <dialog> box is the sheet's content; a click that lands on the dialog itself is the backdrop.
+        if (event.target === event.currentTarget && !busy) onCancel();
       }}
     >
-      <h2 id="confirm-dialog-title" className="t-h2">
-        {title}
-      </h2>
-      <p className="t-body muted">{text}</p>
-      <div className={styles.actions}>
-        <Button onClick={onConfirm} loading={busy}>
-          {confirmLabel}
-        </Button>
-        <Button variant="secondary" onClick={onCancel} disabled={busy}>
-          {cancelLabel}
-        </Button>
+      <div className={styles.content}>
+        <span className={styles.handle} aria-hidden="true" />
+        <h2 id="confirm-dialog-title" className={`${styles.title} t-h2`}>
+          {title}
+        </h2>
+        <p className={`${styles.text} t-body muted`}>{text}</p>
+        <div className={styles.actions}>
+          <Button onClick={onConfirm} loading={busy}>
+            {confirmLabel}
+          </Button>
+          <Button variant="secondary" onClick={onCancel} disabled={busy}>
+            {cancelLabel}
+          </Button>
+        </div>
       </div>
     </dialog>
   );

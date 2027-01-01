@@ -1,3 +1,4 @@
+/* Full-width bar on the surface color (Figma 2.2 / 5.1). */
 .tabBar {
   position: sticky;
   bottom: 0;
@@ -8,7 +9,7 @@
   height: 80px;
   padding: 8px 8px 16px;
   border: 1px solid var(--surface);
-  background: var(--background);
+  background: var(--surface);
 }
 
 .tab {
@@ -25,7 +26,7 @@
 }
 
 .tab.active {
-  color: var(--primary);
+  color: var(--primary-pressed);
 }
 
 .logButton {
@@ -37,4 +38,9 @@
   height: 52px;
   border-radius: 26px;
   background: var(--primary);
+  color: var(--surface);
+}
+
+.logButton:active {
+  background: var(--primary-pressed);
 }
