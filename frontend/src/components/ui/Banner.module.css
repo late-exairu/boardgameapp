@@ -3,6 +3,7 @@
   align-items: flex-start;
   gap: 8px;
   width: 100%;
+  min-height: 75px; /* fixed height of the Banner component in the design (1.5) */
   padding: 12px 16px;
   border: 1.5px solid var(--error);
   border-radius: 12px;

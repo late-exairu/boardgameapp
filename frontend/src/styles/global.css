@@ -1,12 +1,16 @@
-/* Design tokens from the Figma file (TurnMemo). */
+/* Design tokens — Figma variables of the TurnMemo file (hi-fi palette). */
 :root {
-  --background: #ffffff;
-  --primary: #18181b;
-  --muted: #52525b;
-  --placeholder: #71717a;
-  --border: #d4d4d8;
-  --border-strong: #a1a1aa;
-  --surface: #f4f4f5;
+  --background: #f6f2eb; /* page */
+  --surface: #fffdf9; /* inputs, tab bar, secondary buttons, sheets */
+  --surface-muted: #efe9df; /* icon tiles of status / empty screens (sampled from the design export) */
+  --text: #1f1c18;
+  --primary: #2f5e45; /* brand green: primary buttons, prompt links */
+  --primary-pressed: #244a36;
+  --muted: #6b645a;
+  --placeholder: #6b645a;
+  --border: #e2dacd;
+  --border-strong: #6b645a;
+  --disabled: #e2dacd; /* image / avatar placeholders */
   --error: #b42318;
   --error-background: #fef3f2;
 
@@ -29,7 +33,7 @@ body {
 
 body {
   background: var(--background);
-  color: var(--primary);
+  color: var(--text);
   font-family: var(--font-family);
   font-size: 16px;
   line-height: 1.5;

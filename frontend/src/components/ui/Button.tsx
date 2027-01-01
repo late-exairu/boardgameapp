@@ -42,7 +42,7 @@ export function Button({
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading ? <Icon name="loading" tint className={styles.spinner} /> : icon && <Icon name={icon} />}
+      {loading ? <Icon name="loading" tint className={styles.spinner} /> : icon && <Icon name={icon} tint />}
       <span className="t-body-l-strong">{children}</span>
     </button>
   );
@@ -53,7 +53,7 @@ type ButtonLinkProps = CommonProps & Omit<LinkProps, 'children'>;
 export function ButtonLink({ variant = 'primary', fullWidth = true, icon, className, children, ...rest }: ButtonLinkProps) {
   return (
     <Link className={classNames(variant, fullWidth, className)} {...rest}>
-      {icon && <Icon name={icon} />}
+      {icon && <Icon name={icon} tint />}
       <span className="t-body-l-strong">{children}</span>
     </Link>
   );

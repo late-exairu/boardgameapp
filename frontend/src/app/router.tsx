@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { CheckEmailPage } from '../pages/auth/CheckEmailPage';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { LogInPage } from '../pages/auth/LogInPage';
@@ -8,6 +8,7 @@ import { SignUpPage } from '../pages/auth/SignUpPage';
 import { WelcomePage } from '../pages/auth/WelcomePage';
 import { CollectionPage } from '../pages/collection/CollectionPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { OnboardingPage } from '../pages/onboarding/OnboardingPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { ChangePasswordPage } from '../pages/profile/ChangePasswordPage';
 import { EditProfilePage } from '../pages/profile/EditProfilePage';
@@ -15,7 +16,7 @@ import { ProfilePage } from '../pages/profile/ProfilePage';
 import { AppLayout } from './AppLayout';
 import { AuthLayout } from './AuthLayout';
 import { GuestOnly, RequireAuth } from './guards';
-import { paths } from './paths';
+import { onboardingStepPath, paths } from './paths';
 
 export const router = createBrowserRouter([
   {
@@ -24,6 +25,8 @@ export const router = createBrowserRouter([
       {
         element: <GuestOnly />,
         children: [
+          { path: paths.onboarding, element: <Navigate to={onboardingStepPath(1)} replace /> },
+          { path: `${paths.onboarding}/:step`, element: <OnboardingPage /> },
           { path: paths.welcome, element: <WelcomePage /> },
           { path: paths.register, element: <SignUpPage /> },
           { path: paths.login, element: <LogInPage /> },

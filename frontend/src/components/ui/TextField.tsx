@@ -43,12 +43,12 @@ export function TextField({ label, hint, error, onClear, type = 'text', classNam
               aria-label={t(passwordVisible ? 'common.hidePassword' : 'common.showPassword')}
               aria-pressed={passwordVisible}
             >
-              <Icon name={passwordVisible ? 'eyeOn' : 'eyeOff'} />
+              <Icon name={passwordVisible ? 'eyeOn' : 'eyeOff'} tint />
             </button>
           )}
           {onClear && hasValue && (
             <button type="button" className={styles.iconButton} onClick={onClear} aria-label={t('common.clear')}>
-              <Icon name="close" />
+              <Icon name="close" tint />
             </button>
           )}
         </div>

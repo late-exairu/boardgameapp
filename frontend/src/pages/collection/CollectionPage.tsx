@@ -49,6 +49,7 @@ export function CollectionPage() {
         </div>
       ) : total === 0 ? (
         <StatusMessage
+          variant="empty"
           icon="game"
           title={t('collection.emptyTitle')}
           action={

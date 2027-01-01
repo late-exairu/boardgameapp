@@ -1,0 +1,59 @@
+/* Figma 1.0a–c at 390×844: top bar 16–60, illustration 72–628, title, text, dots, button 768–820. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 16px 0 24px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+
+.illustration {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  transition:
+    width 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.dotActive {
+  width: 22px;
+  background: var(--primary);
+}
+
+/* Pushes the button to the bottom; at 844px high that leaves exactly the design's 24px. */
+.action {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  margin-top: 24px;
+}

@@ -7,7 +7,6 @@ export const en = {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     clear: 'Clear',
-    logoPlaceholder: 'logo',
     genericError: {
       title: 'Something went wrong',
       text: 'Please try again in a moment.',
@@ -20,6 +19,24 @@ export const en = {
     sessions: 'Sessions',
     profile: 'Profile',
     logSession: 'Log a game session',
+  },
+  onboarding: {
+    skip: 'Skip',
+    next: 'Next',
+    start: "Let's play",
+    progress: 'Step {current} of {total}',
+    collection: {
+      title: 'Your shelf in your pocket',
+      text: 'All your board games, always with you.',
+    },
+    logPlay: {
+      title: 'Remember every game',
+      text: 'Who played, who won and when.',
+    },
+    stats: {
+      title: 'Watch your wins add up',
+      text: 'Your wins, play time and favourite games.',
+    },
   },
   auth: {
     fields: {
@@ -43,7 +60,7 @@ export const en = {
       emailInvalid: 'Enter a valid email address',
       emailTaken: 'An account with this email already exists',
       passwordRequired: 'Enter your password',
-      passwordTooShort: 'Use at least 6 characters',
+      passwordTooShort: 'Use 6 or more letters, numbers or symbols',
       passwordTooLong: 'Use no more than 30 characters',
       passwordSameAsCurrent: 'Choose a password different from your current one',
       invalidCredentials: {
@@ -150,8 +167,8 @@ export const en = {
       submit: 'Save changes',
     },
     logOutConfirm: {
-      title: 'Log out?',
-      text: "You'll need your email and password to log in again.",
+      title: 'Log out of TurnMemo?',
+      text: 'You can log back in anytime with your email and password.',
       confirm: 'Log out',
       cancel: 'Cancel',
     },

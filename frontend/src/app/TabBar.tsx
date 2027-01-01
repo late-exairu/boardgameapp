@@ -41,7 +41,7 @@ export function TabBar() {
         <TabLink key={tab.to} {...tab} />
       ))}
       <Link to={paths.logSession} className={styles.logButton} aria-label={t('nav.logSession')}>
-        <Icon name="addOnPrimary" />
+        <Icon name="addOnPrimary" tint />
       </Link>
       {rightTabs.map((tab) => (
         <TabLink key={tab.to} {...tab} />

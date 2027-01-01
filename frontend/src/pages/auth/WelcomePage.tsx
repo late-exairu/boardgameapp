@@ -1,4 +1,5 @@
 import { paths } from '../../app/paths';
+import logoWordmark from '../../assets/brand/logo-wordmark@2x.png';
 import { AuthActions, AuthScreen } from '../../components/auth/AuthScreen';
 import { ButtonLink } from '../../components/ui/Button';
 import { t } from '../../web/i18n';
@@ -9,7 +10,7 @@ export function WelcomePage() {
   return (
     <AuthScreen
       footer={
-        <AuthActions>
+        <AuthActions tight>
           <ButtonLink to={paths.register}>{t('auth.welcome.getStarted')}</ButtonLink>
           <ButtonLink to={paths.login} variant="secondary">
             {t('auth.welcome.logIn')}
@@ -18,16 +19,11 @@ export function WelcomePage() {
       }
     >
       <div className={styles.hero}>
-        {/* Placeholder box from the design until the real logo is delivered. */}
-        <div className={styles.logo} aria-hidden="true">
-          <span className="t-helper">{t('common.logoPlaceholder')}</span>
-        </div>
-        <div className={styles.heroText}>
-          <p className="t-h2">{t('app.name')}</p>
-          <div className={styles.heroTitle}>
-            <h1 className="t-display">{t('auth.welcome.title')}</h1>
-            <p className="t-body-l-strong muted">{t('auth.welcome.tagline')}</p>
-          </div>
+        {/* Cut from the 2x design export; swap for the designer's SVG when it is delivered. */}
+        <img className={styles.logo} src={logoWordmark} alt={t('app.name')} width={198} height={245} />
+        <div className={styles.heroTitle}>
+          <h1 className="t-display">{t('auth.welcome.title')}</h1>
+          <p className="t-body-l muted">{t('auth.welcome.tagline')}</p>
         </div>
       </div>
     </AuthScreen>

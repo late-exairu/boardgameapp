@@ -10,7 +10,7 @@
   overflow: hidden;
   aspect-ratio: 1;
   border-radius: 12px;
-  background: var(--border);
+  background: var(--disabled);
   color: var(--muted);
 }
 
@@ -33,7 +33,7 @@
 
 .title {
   margin: 0;
-  color: var(--primary);
+  color: var(--text);
   overflow-wrap: anywhere;
 }
 
